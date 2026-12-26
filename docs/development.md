@@ -304,8 +304,9 @@ user's changes, which are saved in `settings.json` by item `id`, so do not renam
 until it shows them, so its position is not exact. `ConsoleScroll` corrects it after the layouts that follow a change. It
 also remembers whether the console follows new lines. Call `beforeChange` before changing the lines or their heights, and
 do not read the scroll bar to find out whether the end is shown. `ConsoleController` keeps all lines, and the list has
-only those that the filter shows. `ConsoleLine` recognizes warnings, errors, and the lines that belong to them. Found
-texts are marked behind the text of a cell, so marking does not change the height of a line.
+only those that the filter shows. `ConsoleLine.look` decides to which level a line belongs, so a stack trace follows its
+warning or error. Commands have no level and are always shown. Found texts are marked behind the text of a cell, so
+marking does not change the height of a line.
 
 `ConsoleLine` also finds the time, the source, and the level at the start of a line. `ConsoleText` shows these parts in
 different colors, and `ConsoleLineSkin` puts it into the cell. The style class of the cell, such as `error`, decides the

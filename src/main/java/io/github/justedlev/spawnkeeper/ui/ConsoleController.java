@@ -8,10 +8,13 @@ import io.github.palexdev.materialfx.controls.MFXTextField;
 import io.github.palexdev.mfxresources.fonts.MFXFontIcon;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
 import javafx.geometry.Orientation;
+import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.CheckMenuItem;
@@ -19,6 +22,7 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollBar;
 import javafx.scene.control.SelectionMode;
@@ -40,9 +44,12 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -56,6 +63,10 @@ public class ConsoleController {
     private static final List<String> LOOKS = Stream.of(ConsoleLine.Kind.values())
             .map(kind -> kind.name().toLowerCase(Locale.ROOT)).toList();
 
+    private static final Set<ConsoleLine.Kind> LEVELS = Collections.unmodifiableSet(
+            EnumSet.complementOf(EnumSet.of(ConsoleLine.Kind.COMMAND)));
+    private static final Set<ConsoleLine.Kind> PROBLEMS = Set.of(ConsoleLine.Kind.ERROR, ConsoleLine.Kind.WARNING);
+
     private final UiContext context;
     private final Texts texts;
     private final List<String> history = new ArrayList<>();
@@ -65,6 +76,8 @@ public class ConsoleController {
     private ConsoleScroll scroll;
     /** All lines, also those that the filter hides. */
     private final List<ConsoleLine> all = new ArrayList<>();
+    /** The levels that the filter shows. */
+    private final ObjectProperty<Set<ConsoleLine.Kind>> shownLevels = new SimpleObjectProperty<>(LEVELS);
     private final BooleanProperty empty = new SimpleBooleanProperty(true);
     private final ConsoleSearch search = new ConsoleSearch();
     /** The found line whose text must still be scrolled into view, or null. */
@@ -76,6 +89,7 @@ public class ConsoleController {
     @FXML private MFXButton clearButton;
     @FXML private ToggleButton wrapButton;
     @FXML private ToggleButton filterButton;
+    @FXML private MFXButton levelsButton;
     @FXML private MFXButton copyAllButton;
     @FXML private MFXButton saveButton;
     @FXML private MFXButton logsButton;
@@ -110,7 +124,13 @@ public class ConsoleController {
         }
         logsButton.disableProperty().bind(noLogs);
         endButton.visibleProperty().bind(scroll.awayProperty());
-        filterButton.selectedProperty().addListener(observable -> filter());
+        shownLevels.addListener(observable -> filter());
+        ContextMenu levels = new ContextMenu(createLevels());
+        // Otherwise, a click on the button would close the menu and open it again.
+        levels.setConsumeAutoHidingEvents(true);
+        filterButton.setContextMenu(levels);
+        levelsButton.setOnAction(event -> levels.show(levelsButton, Side.RIGHT, 0, 0));
+        updateFilterButton();
         findBar.managedProperty().bind(findBar.visibleProperty());
         findField.textProperty().addListener(observable -> find());
         findField.addEventFilter(KeyEvent.KEY_PRESSED, this::browseMatches);
@@ -124,8 +144,7 @@ public class ConsoleController {
         copy.disableProperty().bind(lines.getSelectionModel().selectedItemProperty().isNull());
         MenuItem copyAll = item("console.copy-all", this::copyAll);
         copyAll.disableProperty().bind(empty);
-        CheckMenuItem filter = new CheckMenuItem(texts.get("console.filter"));
-        filter.selectedProperty().bindBidirectional(filterButton.selectedProperty());
+        Menu levels = new Menu(texts.get("console.levels"), null, createLevels());
         MenuItem end = item("console.end", this::goToEnd);
         end.disableProperty().bind(scroll.awayProperty().not());
         MenuItem save = item("console.save", this::save);
@@ -134,8 +153,27 @@ public class ConsoleController {
         logs.disableProperty().bind(noLogs);
         MenuItem clear = item("console.clear", this::clear);
         clear.disableProperty().bind(empty);
-        return new ContextMenu(copy, copyAll, new SeparatorMenuItem(), item("console.find", this::openFind), filter, end,
+        return new ContextMenu(copy, copyAll, new SeparatorMenuItem(), item("console.find", this::openFind), levels, end,
                 new SeparatorMenuItem(), save, logs, new SeparatorMenuItem(), clear);
+    }
+
+    /** New items for a menu with the levels, because an item can only be in one menu. */
+    private MenuItem[] createLevels() {
+        MenuItem problems = item("console.filter", () -> shownLevels.set(PROBLEMS));
+        MenuItem all = item("console.levels.all", () -> shownLevels.set(LEVELS));
+        all.disableProperty().bind(shownLevels.isEqualTo(LEVELS));
+        return Stream.concat(LEVELS.stream().map(this::createLevel),
+                Stream.of(new SeparatorMenuItem(), problems, all)).toArray(MenuItem[]::new);
+    }
+
+    private MenuItem createLevel(ConsoleLine.Kind level) {
+        CheckMenuItem item = new CheckMenuItem(texts.get("console.level." + level));
+        item.setSelected(shownLevels.get().contains(level));
+        shownLevels.addListener((observable, previous, shown) -> item.setSelected(shown.contains(level)));
+        item.setOnAction(event -> shownLevels.set(LEVELS.stream()
+                .filter(other -> other == level ? item.isSelected() : shownLevels.get().contains(other))
+                .collect(Collectors.toUnmodifiableSet())));
+        return item;
     }
 
     private MenuItem item(String key, Runnable action) {
@@ -208,7 +246,25 @@ public class ConsoleController {
     }
 
     private boolean isShown(ConsoleLine line) {
-        return !filterButton.isSelected() || line.isProblem();
+        // Commands have no level. They show what the user did before an error, and that a command was sent.
+        return line.kind() == ConsoleLine.Kind.COMMAND || shownLevels.get().contains(line.look());
+    }
+
+    private boolean isFiltered() {
+        return !shownLevels.get().equals(LEVELS);
+    }
+
+    /** One click shows only the problems, or all lines again if any levels are hidden. */
+    @FXML
+    void toggleFilter() {
+        shownLevels.set(isFiltered() ? LEVELS : PROBLEMS);
+    }
+
+    private void updateFilterButton() {
+        filterButton.setSelected(isFiltered());
+        filterButton.setAccessibleText(texts.get(!isFiltered() || shownLevels.get().equals(PROBLEMS)
+                ? "console.filter" : "console.filter.levels"));
+        filterButton.getTooltip().setText(texts.get(isFiltered() ? "console.filter.active" : "console.filter.hint"));
     }
 
     @FXML
@@ -234,6 +290,7 @@ public class ConsoleController {
     }
 
     private void filter() {
+        updateFilterButton();
         List<ConsoleLine> selected = List.copyOf(lines.getSelectionModel().getSelectedItems());
         scroll.replace(all.stream().filter(this::isShown).toList(), lines.getSelectionModel().getSelectedIndex());
         int[] indices = selected.stream().filter(this::isShown)
@@ -247,7 +304,7 @@ public class ConsoleController {
     }
 
     private void updatePlaceholder() {
-        lines.setPlaceholder(filterButton.isSelected() ? new Label(texts.get("console.filter.none")) : null);
+        lines.setPlaceholder(isFiltered() ? new Label(texts.get("console.filter.none")) : null);
     }
 
     @FXML

@@ -237,9 +237,15 @@ The buttons on the left side of the console, and the menu that opens when you ri
 - **Find in console** (Ctrl+F) marks a text in all lines that contain it. Press Enter or F3 to go to the next line,
   and Shift+Enter or Shift+F3 to go to the previous one. Uppercase and lowercase letters are the same. Press Esc to
   close the search.
-- **Only warnings and errors** hides all other lines, also your commands and the answers to them. Lines that belong to
-  an error, such as the rest of a stack trace, stay visible. Turn it off to see all lines again. If you select a line
-  first, it stays in view, so you can read what happened before it. The search only finds lines that are not hidden.
+- **Only warnings and errors** (the filter button) hides all other lines. While any lines are hidden, the button stays
+  pressed. Click it again to see all lines.
+- **Shown levels** (the button below the filter) lets you choose the levels yourself: **Errors**, **Warnings**,
+  **Information**, **Debug**, and **Other** for lines without a level. You can combine them, for example to hide only
+  the debug lines. **Show all lines** turns the filter off.
+  - Lines that belong to a warning or an error, such as the rest of a stack trace, are shown and hidden with it.
+  - Commands are always shown, so you can see what happened after them. The answers have a level and can be hidden.
+  - If you select a line first, it stays in view, so you can read what happened before it. The search only finds lines
+    that are not hidden.
 - **Copy all lines** and **Save as file** include the lines that are hidden. The output can contain IP addresses and
   names of players, so check it before you share it.
 - **Open logs folder** shows the complete log files. The folder does not exist before the first start, and Minecraft
