@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import io.github.justedlev.spawnkeeper.ui.RangeSlider?>
 <?import io.github.palexdev.materialfx.controls.MFXButton?>
 <?import io.github.palexdev.materialfx.controls.MFXScrollPane?>
 <?import io.github.palexdev.materialfx.controls.MFXTextField?>
 <?import io.github.palexdev.materialfx.controls.MFXToggleButton?>
 <?import io.github.palexdev.mfxresources.fonts.MFXFontIcon?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -24,22 +27,25 @@
                 </columnConstraints>
                 <Label text="%settings.name"/>
                 <MFXTextField floatMode="DISABLED" maxWidth="Infinity" fx:id="name" GridPane.columnIndex="1"/>
-                <Label text="%settings.ram.min" GridPane.rowIndex="1"/>
-                <MFXTextField floatMode="DISABLED" maxWidth="Infinity" fx:id="minRam" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                <Label text="%settings.ram.max" GridPane.rowIndex="2"/>
-                <MFXTextField floatMode="DISABLED" maxWidth="Infinity" fx:id="maxRam" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                <Label fx:id="ramHint" styleClass="muted" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-                <Label text="%settings.jar" GridPane.rowIndex="4"/>
-                <MFXTextField floatMode="DISABLED" maxWidth="Infinity" fx:id="jar" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
-                <MFXButton text="%action.browse" onAction="#chooseJar" GridPane.columnIndex="2" GridPane.rowIndex="4"/>
-                <Label text="%settings.java" GridPane.rowIndex="5"/>
-                <MFXTextField floatMode="DISABLED" maxWidth="Infinity" fx:id="java" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
-                <MFXButton text="%action.browse" onAction="#chooseJava" GridPane.columnIndex="2" GridPane.rowIndex="5"/>
-                <Label text="%settings.arguments.java" GridPane.rowIndex="6"/>
-                <MFXTextField floatMode="DISABLED" maxWidth="Infinity" fx:id="javaArguments" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
-                <Label text="%settings.arguments.server" GridPane.rowIndex="7"/>
-                <MFXTextField floatMode="DISABLED" maxWidth="Infinity" fx:id="serverArguments" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
-                <Label text="%settings.arguments.hint" styleClass="muted" wrapText="true" minHeight="-Infinity" GridPane.columnIndex="1" GridPane.rowIndex="8"/>
+                <Label text="%settings.ram" wrapText="true" maxWidth="190" minHeight="-Infinity" GridPane.rowIndex="1"/>
+                <HBox spacing="10" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="1">
+                    <RangeSlider fx:id="ram" HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="minRam" accessibleText="%settings.ram.min" styleClass="mfx-text-field, ram-value"><tooltip><Tooltip text="%settings.ram.min.exact"/></tooltip></TextField>
+                    <Label text="–" styleClass="muted"/>
+                    <TextField fx:id="maxRam" accessibleText="%settings.ram.max" styleClass="mfx-text-field, ram-value"><tooltip><Tooltip text="%settings.ram.max.exact"/></tooltip></TextField>
+                </HBox>
+                <Label fx:id="ramHint" styleClass="muted" wrapText="true" minHeight="-Infinity" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="2"/>
+                <Label text="%settings.jar" GridPane.rowIndex="3"/>
+                <MFXTextField floatMode="DISABLED" maxWidth="Infinity" fx:id="jar" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                <MFXButton text="%action.browse" onAction="#chooseJar" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
+                <Label text="%settings.java" GridPane.rowIndex="4"/>
+                <MFXTextField floatMode="DISABLED" maxWidth="Infinity" fx:id="java" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                <MFXButton text="%action.browse" onAction="#chooseJava" GridPane.columnIndex="2" GridPane.rowIndex="4"/>
+                <Label text="%settings.arguments.java" GridPane.rowIndex="5"/>
+                <MFXTextField floatMode="DISABLED" maxWidth="Infinity" fx:id="javaArguments" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                <Label text="%settings.arguments.server" GridPane.rowIndex="6"/>
+                <MFXTextField floatMode="DISABLED" maxWidth="Infinity" fx:id="serverArguments" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+                <Label text="%settings.arguments.hint" styleClass="muted" wrapText="true" minHeight="-Infinity" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
             </GridPane>
         </VBox>
         <VBox styleClass="card" spacing="6" maxWidth="820">

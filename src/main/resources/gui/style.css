@@ -153,6 +153,20 @@
     -thumb-hover-color: -sk-thumb-hover;
 }
 
+/* The slider for the memory. The outline in the color of the card separates a handle from the bar and the other handle. */
+.ram-value { -fx-alignment: center; -fx-max-width: 96; -fx-min-width: 96; -fx-pref-width: 96; }
+.range-track { -fx-background-color: -sk-thumb; }
+.range-track:marked { -fx-background-color: -sk-warning, -sk-warning-back; -fx-background-insets: 0, 1; }
+.range-bar { -fx-background-color: -sk-grass; }
+.range-bar:marked { -fx-background-color: -sk-warning; }
+.range-handle { -fx-background-color: -sk-surface, -sk-text; -fx-background-insets: -2, 0; -fx-cursor: hand; }
+.range-handle.low { -fx-background-radius: 9 2 2 9, 7 0 0 7; }
+.range-handle.high { -fx-background-radius: 2 9 9 2, 0 7 7 0; }
+.range-handle:hover { -fx-background-color: -sk-surface, -sk-grass; }
+.range-handle:focused { -fx-background-color: -sk-text, -sk-surface, -sk-grass; -fx-background-insets: -4, -2, 0; -fx-view-order: -1; }
+.range-handle.low:focused { -fx-background-radius: 11 4 4 11, 9 2 2 9, 7 0 0 7; }
+.range-handle.high:focused { -fx-background-radius: 4 11 11 4, 2 9 9 2, 0 7 7 0; }
+
 /* Charts */
 .usage-chart { -fx-min-height: 130; -fx-pref-height: 130; }
 .usage-chart .chart-grid { -fx-stroke: -sk-line; -fx-stroke-width: 1; }

@@ -376,6 +376,13 @@ Add the style class `primary` or `danger` to change the color of the face. The b
 the original, but light in the dark theme, where black cannot be seen. `ButtonFaceTest` checks the positions and that
 the layout stays in place.
 
+## Memory slider
+
+`RangeSlider` is a control of our own, because neither JavaFX nor MaterialFX has a slider with two handles. The one of
+ControlsFX moves values outside its range to the end, but the saved memory of a server must never change by itself. In
+`SettingsController`, the two text fields contain the values of the form. The slider follows them, and writes to them
+only if the user moves a handle. `MemorySize` therefore never rounds what it writes.
+
 ## MaterialFX
 
 Most controls come from [MaterialFX](https://github.com/palexdev/MaterialFX), with three exceptions to its usual setup:

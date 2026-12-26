@@ -451,6 +451,85 @@ class InterfaceTest {
         }
     }
 
+    /** The values are between two steps and above the memory of every computer that runs this test. */
+    @Test
+    void showsUnusualMemoryWithoutChangingIt() throws Exception {
+        Texts texts = new Texts("en");
+        prepare("en", "First", "Second");
+        Path file = home.resolve(".spawnkeeper").resolve("servers.json");
+        ObjectMapper mapper = new ObjectMapper();
+        ArrayNode profiles = (ArrayNode) mapper.readTree(file.toFile());
+        ((ObjectNode) profiles.get(0)).put("minRamMb", 3000).put("maxRamMb", 100_000_000);
+        mapper.writeValue(file.toFile(), profiles);
+        try (TestWindow window = TestWindow.open(home)) {
+            window.selectTab("settingsTab");
+            for (int i = 0; i < 2; i++) {
+                window.await("minRam", TextInputControl.class, field -> field.getText().equals("3000 MB"));
+                window.await("maxRam", TextInputControl.class, field -> field.getText().equals("100000000 MB"));
+                window.await("ram", RangeSlider.class,
+                        slider -> slider.low() == 3000 && slider.high() == 100_000_000);
+                window.await("ramHint", Label.class, hint -> hint.getStyleClass().contains("field-error"));
+                assertTrue(window.isDisabled("saveButton"));
+                window.awaitText("status", "");
+
+                // This would ask about unsaved changes.
+                window.selectServer("Second");
+                window.awaitText("serverName", "Second");
+                window.await("maxRam", TextInputControl.class, field -> field.getText().equals("512 MB"));
+                window.await("ramHint", Label.class, hint -> hint.getStyleClass().contains("muted"));
+                assertTrue(window.isDisabled("saveButton"));
+                window.selectServer("First");
+                window.awaitText("serverName", "First");
+            }
+
+            window.type("name", "Survival");
+            window.fireMenuItem("save");
+            TestWindow.awaitTrue("There is no error", () -> Window.getWindows().stream()
+                    .anyMatch(shown -> shown.getScene().getRoot() instanceof DialogPane));
+            TestWindow.onInterface(() -> {
+                List.copyOf(Window.getWindows()).stream()
+                        .filter(shown -> shown.getScene().getRoot() instanceof DialogPane).forEach(Window::hide);
+                return null;
+            });
+            window.awaitText("status", texts.get("unsaved"));
+            assertEquals(3000, savedServer().minRamMb());
+            assertEquals(100_000_000, savedServer().maxRamMb());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "ru"})
+    void setsMemoryWithSliderAndExactValues(String language) throws Exception {
+        Texts texts = new Texts(language);
+        try (TestWindow window = open(language, "First")) {
+            window.selectTab("settingsTab");
+            // The handles meet, so the starting memory cannot grow.
+            window.press("lowHandle", KeyCode.RIGHT, false);
+            assertTrue(window.isDisabled("saveButton"));
+
+            window.press("highHandle", KeyCode.RIGHT, false);
+            window.await("maxRam", TextInputControl.class,
+                    field -> field.getText().equals(texts.get("unit.gb", "1")));
+            window.awaitText("status", texts.get("unsaved"));
+            window.type("minRam", "600");
+            window.await("ram", RangeSlider.class, slider -> slider.low() == 600 && slider.high() == 1024);
+
+            window.type("maxRam", "?");
+            window.awaitText("ramHint", texts.get("error.number"));
+            window.type("maxRam", "550");
+            window.awaitText("ramHint", texts.get("error.ram.order"));
+            window.type("maxRam", texts.get("unit.mb", 900));
+            window.await("ramHint", Label.class, hint -> hint.getStyleClass().contains("muted"));
+
+            window.click("saveButton");
+            window.awaitText("status", texts.get("properties.saved"));
+            window.await("minRam", TextInputControl.class,
+                    field -> field.getText().equals(texts.get("unit.mb", 600)));
+            assertEquals(600, savedServer().minRamMb());
+            assertEquals(900, savedServer().maxRamMb());
+        }
+    }
+
     @Test
     void savesServerProperties() throws Exception {
         Texts texts = new Texts("ru");

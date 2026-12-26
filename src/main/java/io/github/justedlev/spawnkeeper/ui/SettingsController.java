@@ -13,6 +13,7 @@ import io.github.palexdev.materialfx.controls.MFXToggleButton;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -20,6 +21,7 @@ import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.OptionalLong;
 import java.util.stream.Collectors;
 
 /** Edits how a server is launched. */
@@ -27,11 +29,15 @@ public class SettingsController {
 
     private static final long SYSTEM_RAM_MB = ManagementFactory.getPlatformMXBean(OperatingSystemMXBean.class)
             .getTotalMemorySize() / (1024 * 1024);
+    private static final int RAM_STEP_MB = 512;
+    /** What the system needs for itself. The slider marks the values that leave less. */
+    private static final int SYSTEM_RESERVE_MB = 2048;
 
     private static final int LISTED_FILES = 10;
 
     private final UiContext context;
     private final Texts texts;
+    private final MemorySize memorySize;
     private Runnable onSaved;
     private UnsavedChanges unsavedChanges;
     private Runnable onRemoved;
@@ -40,8 +46,9 @@ public class SettingsController {
     private boolean deleting;
 
     @FXML private MFXTextField name;
-    @FXML private MFXTextField minRam;
-    @FXML private MFXTextField maxRam;
+    @FXML private RangeSlider ram;
+    @FXML private TextField minRam;
+    @FXML private TextField maxRam;
     @FXML private Label ramHint;
     @FXML private MFXTextField jar;
     @FXML private MFXTextField java;
@@ -57,11 +64,12 @@ public class SettingsController {
     public SettingsController(UiContext context) {
         this.context = context;
         this.texts = context.texts();
+        memorySize = new MemorySize(texts);
     }
 
     @FXML
     void initialize() {
-        ramHint.setText(texts.get("settings.ram.hint", SYSTEM_RAM_MB));
+        initializeMemory();
         java.setPromptText(texts.get("settings.java.prompt", LaunchCommand.defaultJava()));
         List<ObservableValue<?>> inputs = List.of(name.textProperty(), minRam.textProperty(), maxRam.textProperty(),
                 jar.textProperty(), java.textProperty(), javaArguments.textProperty(),
@@ -72,6 +80,38 @@ public class SettingsController {
                 setChanged(true);
             }
         }));
+    }
+
+    /** The fields contain the values of the form. The slider follows them, and only changes them if the user moves it. */
+    private void initializeMemory() {
+        // Up to the last whole step that this computer has, but never without any space to move.
+        int steps = Math.max(1, (int) Math.min(Integer.MAX_VALUE, SYSTEM_RAM_MB - ServerProfile.LOWEST_RAM_MB)
+                / RAM_STEP_MB);
+        ram.setLimits(ServerProfile.LOWEST_RAM_MB, ServerProfile.LOWEST_RAM_MB + steps * RAM_STEP_MB, RAM_STEP_MB,
+                (int) Math.min(Integer.MAX_VALUE, SYSTEM_RAM_MB - SYSTEM_RESERVE_MB), memorySize::format);
+        ram.setHandles(texts.get("settings.ram.min"), value -> minRam.setText(memorySize.format(value)),
+                texts.get("settings.ram.max"), value -> maxRam.setText(memorySize.format(value)));
+        minRam.textProperty().addListener((observable, old, value) -> showMemory());
+        maxRam.textProperty().addListener((observable, old, value) -> showMemory());
+    }
+
+    private void showMemory() {
+        int min = memorySize.parse(minRam.getText()).orElse(ram.low());
+        int max = memorySize.parse(maxRam.getText()).orElse(ram.high());
+        ram.show(min, Math.max(min, max));
+        String problem = "";
+        try {
+            readMemory();
+        } catch (UserException e) {
+            problem = texts.get(e.key(), e.arguments());
+        }
+        ramHint.setText(problem.isEmpty() ? texts.get("settings.ram.hint", memoryOfComputer(),
+                memorySize.format(SYSTEM_RESERVE_MB)) : problem);
+        ramHint.getStyleClass().setAll("label", problem.isEmpty() ? "muted" : "field-error");
+    }
+
+    private String memoryOfComputer() {
+        return new UsageTexts(texts).size(OptionalLong.of(SYSTEM_RAM_MB * 1024 * 1024));
     }
 
     void onSaved(Runnable action) {
@@ -92,8 +132,8 @@ public class SettingsController {
         ServerProfile profile = server.profile();
         loading = true;
         name.setText(profile.name());
-        minRam.setText(Integer.toString(profile.minRamMb()));
-        maxRam.setText(Integer.toString(profile.maxRamMb()));
+        minRam.setText(memorySize.format(profile.minRamMb()));
+        maxRam.setText(memorySize.format(profile.maxRamMb()));
         jar.setText(profile.jarName());
         java.setText(profile.javaPath());
         javaArguments.setText(profile.javaArguments());
@@ -233,20 +273,21 @@ public class SettingsController {
         return more > 0 ? texts.get("delete.more", names, more) : names;
     }
 
-    private ServerProfile read() throws UserException {
-        int min;
-        int max;
-        try {
-            min = Integer.parseInt(minRam.getText().trim());
-            max = Integer.parseInt(maxRam.getText().trim());
-        } catch (NumberFormatException e) {
-            throw new UserException("error.number");
-        }
+    private Memory readMemory() throws UserException {
+        int min = memorySize.parse(minRam.getText()).orElseThrow(() -> new UserException("error.number"));
+        int max = memorySize.parse(maxRam.getText()).orElseThrow(() -> new UserException("error.number"));
         if (max > SYSTEM_RAM_MB) {
             throw new UserException("error.ram.high", SYSTEM_RAM_MB);
         }
+        ServerProfile.validateMemory(min, max);
+        return new Memory(min, max);
+    }
+
+    private ServerProfile read() throws UserException {
+        Memory memory = readMemory();
         ServerProfile current = server.profile();
-        return new ServerProfile(current.id(), name.getText().trim(), current.directory(), jar.getText(), min, max,
+        return new ServerProfile(current.id(), name.getText().trim(), current.directory(), jar.getText(),
+                memory.min(), memory.max(),
                 java.getText(), javaArguments.getText(), serverArguments.getText(),
                 serverWindow.isSelected(), skipOutdated.isSelected(), autoRestart.isSelected());
     }
@@ -259,6 +300,10 @@ public class SettingsController {
     private void setChanged(boolean changed) {
         saveButton.setDisable(!changed);
         status.setText(changed ? texts.get("unsaved") : "");
+    }
+
+    /** The limits in the form, in megabytes. */
+    private record Memory(int min, int max) {
     }
 
 }
