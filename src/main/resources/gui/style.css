@@ -182,7 +182,10 @@
 .menu-item { -fx-background-color: transparent; -fx-background-radius: 7; -fx-padding: 6 10 6 10; }
 .menu-item:focused { -fx-background-color: -sk-hover; }
 .menu-item > .label, .menu-item:focused > .label { -fx-text-fill: -sk-text; }
+.menu-item.danger > .label, .menu-item.danger:focused > .label { -fx-text-fill: -sk-danger; }
 .menu-item:disabled { -fx-opacity: -sk-disabled; }
+/* Gray like the other items, because a dimmed red would still look like a warning. */
+.menu-item.danger:disabled > .label { -fx-text-fill: -sk-text; }
 .menu-item .accelerator-text { -fx-padding: 0 0 0 24; -fx-text-fill: -sk-muted; }
 .context-menu .separator { -fx-padding: 4 8 4 8; }
 .context-menu .separator .line { -fx-border-color: -sk-hover transparent transparent transparent; -fx-border-width: 1 0 0 0; }

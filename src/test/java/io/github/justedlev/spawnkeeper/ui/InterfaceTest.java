@@ -16,6 +16,8 @@ import io.github.justedlev.spawnkeeper.server.Server;
 import io.github.justedlev.spawnkeeper.server.ServerState;
 import javafx.application.ColorScheme;
 import javafx.application.Platform;
+import javafx.css.PseudoClass;
+import javafx.event.ActionEvent;
 import javafx.event.Event;
 import javafx.geometry.Orientation;
 import javafx.scene.Node;
@@ -74,6 +76,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -671,6 +674,69 @@ class InterfaceTest {
                 TestWindow.awaitTrue("The server is still marked", () -> window.markedServers().isEmpty());
             }
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "ru"})
+    void deleteOptionIsRed(String language) throws Exception {
+        Texts texts = new Texts(language);
+        try (TestWindow window = open(language, "First")) {
+            for (Theme theme : List.of(Theme.DARK, Theme.LIGHT)) {
+                chooseTheme(window, texts, theme);
+                assertDeleteColor(window, theme, true);
+            }
+            window.click("startButton");
+            window.awaitText("stateLabel", texts.get("state.RUNNING"));
+            for (Theme theme : List.of(Theme.DARK, Theme.LIGHT)) {
+                chooseTheme(window, texts, theme);
+                assertDeleteColor(window, theme, false);
+            }
+        }
+    }
+
+    /** Checks both menus. Each stays open only for one step, because it closes if another window gets the focus. */
+    private static void assertDeleteColor(TestWindow window, Theme theme, boolean available) throws Exception {
+        window.rightClickServer("First");
+        TestWindow.onInterface(() -> {
+            assertItemColors(theme, available);
+            return null;
+        });
+        hideServerMenu();
+
+        Menu server = window.menuItem(item -> "deleteServer".equals(item.getId())).getParentMenu();
+        window.read("appMenu", MenuButton.class, menu -> {
+            menu.show();
+            Event.fireEvent(shownItem(item -> item == server), new ActionEvent());
+            assertItemColors(theme, available);
+            menu.hide();
+            return null;
+        });
+    }
+
+    /** The other option that removes a server always has the normal color. */
+    private static void assertItemColors(Theme theme, boolean available) {
+        for (boolean selected : List.of(false, true)) {
+            assertItemColor("deleteServer", selected, available, theme, available ? "-sk-danger" : "-sk-text");
+            assertItemColor("removeServer", selected, available, theme, "-sk-text");
+        }
+    }
+
+    private static void assertItemColor(String id, boolean selected, boolean available, Theme theme,
+                                        String expected) {
+        Node node = shownItem(item -> id.equals(item.getId()));
+        node.pseudoClassStateChanged(PseudoClass.getPseudoClass("focused"), selected);
+        node.getScene().getRoot().applyCss();
+        String state = "%s in %s, selected: %s".formatted(id, theme, selected);
+        // An option that is not available is dimmed.
+        assertEquals(available, node.getOpacity() == 1, state);
+        assertEquals(ThemesTest.color(theme, expected), ((Label) node.lookup(".label")).getTextFill().toString(), state);
+    }
+
+    private static Node shownItem(Predicate<MenuItem> condition) {
+        return List.copyOf(Window.getWindows()).stream().filter(ContextMenu.class::isInstance)
+                .flatMap(menu -> menu.getScene().getRoot().lookupAll(".menu-item").stream())
+                .filter(node -> node.getProperties().get(MenuItem.class) instanceof MenuItem item && condition.test(item))
+                .findFirst().orElseThrow();
     }
 
     private static List<String> itemTexts(List<MenuItem> items) {

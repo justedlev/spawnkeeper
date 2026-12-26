@@ -73,7 +73,7 @@
                             <MenuItem id="openFolder" text="%action.folder" onAction="#openFolder"/>
                             <SeparatorMenuItem/>
                             <MenuItem fx:id="removeItem" id="removeServer" text="%settings.remove" onAction="#removeServer"/>
-                            <MenuItem fx:id="deleteItem" id="deleteServer" text="%delete.menu" onAction="#deleteServer"/>
+                            <MenuItem fx:id="deleteItem" id="deleteServer" text="%delete.menu" styleClass="danger" onAction="#deleteServer"/>
                         </Menu>
                         <Menu text="%menu.window">
                             <MenuItem id="minimize" text="%window.minimize" onAction="#minimize"/>

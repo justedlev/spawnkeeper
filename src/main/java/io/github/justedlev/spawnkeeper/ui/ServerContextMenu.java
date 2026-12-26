@@ -106,6 +106,7 @@ final class ServerContextMenu {
     private MenuItem copy(MenuItem item) {
         MenuItem copy = new MenuItem(item.getText());
         copy.setId(item.getId());
+        copy.getStyleClass().setAll(item.getStyleClass());
         copy.setOnAction(event -> run(item));
         return copy;
     }

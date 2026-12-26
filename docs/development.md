@@ -320,7 +320,8 @@ them. The server in the forms is `selected()`, not the selection in the list, wh
 
 **Menu of a server.** `ServerContextMenu` repeats the items of the **Server** menu in `main.fxml`, so add a new action
 only there. If it is not always possible, add its rule to `MainController.rules`, which both menus use. The actions work
-on the shown server. The context menu therefore shows the clicked server first, and stops if the user cancels.
+on the shown server. The context menu therefore shows the clicked server first, and stops if the user cancels. The copies
+keep the style classes. Use `danger` for an action that cannot be undone.
 
 **Third-party software.** Maven writes the runtime dependencies and their versions to `third-party.txt`. If you add a
 library from a new group, add its license to `ThirdParty` and `NOTICE`. `ThirdPartyTest` fails until you do.
