@@ -1,9 +1,9 @@
 package io.github.justedlev.spawnkeeper.mods.catalog;
 
 import io.github.justedlev.spawnkeeper.UserException;
-import io.github.justedlev.spawnkeeper.files.AppLog;
 import io.github.justedlev.spawnkeeper.files.ServerLayout;
 import io.github.justedlev.spawnkeeper.server.Server;
+import lombok.CustomLog;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -22,10 +22,9 @@ import java.util.function.DoubleConsumer;
 import java.util.stream.Collectors;
 
 /** Installs, updates, and removes the mods of a server. */
+@CustomLog
 @RequiredArgsConstructor
 public final class ServerMods {
-
-    private static final AppLog LOG = AppLog.of(ServerMods.class);
 
     @Getter
     private final ModCatalog catalog;

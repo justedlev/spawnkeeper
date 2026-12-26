@@ -1,10 +1,10 @@
 package io.github.justedlev.spawnkeeper.download;
 
 import io.github.justedlev.spawnkeeper.UserException;
-import io.github.justedlev.spawnkeeper.files.AppLog;
 import io.github.justedlev.spawnkeeper.files.ServerFiles;
 import io.github.justedlev.spawnkeeper.server.LaunchCommand;
 import lombok.AccessLevel;
+import lombok.CustomLog;
 import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
@@ -18,10 +18,10 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Creates a server in an empty directory with an official installer, which runs as a separate process. */
+@CustomLog
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class Installation {
 
-    private static final AppLog LOG = AppLog.of(Installation.class);
     private static final String INSTALLER = "installer.jar";
     /** The installer of Forge and NeoForge writes this file itself, with the same content as its output. */
     private static final String INSTALLER_LOG = INSTALLER + ".log";

@@ -34,6 +34,16 @@ its own license. The "licenses" folder contains the license texts that the compo
   Used under the Apache License 2.0. Each jar file contains its license in META-INF.
   https://github.com/java-native-access/jna
 
+* Apache Commons Logging (commons-logging)
+  Copyright 2001-2026 The Apache Software Foundation
+  Used under the Apache License 2.0. The jar file contains its license and notices in META-INF.
+  https://commons.apache.org/logging
+
+* Apache Log4j (log4j-api and log4j-core)
+  Copyright 1999-2026 The Apache Software Foundation
+  Used under the Apache License 2.0. Each jar file contains its license and notices in META-INF.
+  https://logging.apache.org/log4j/2.x/
+
 * SLF4J (slf4j-api and slf4j-nop)
   Copyright 2004-2023 QOS.ch
   Used under the MIT License. Each jar file contains its license in META-INF.

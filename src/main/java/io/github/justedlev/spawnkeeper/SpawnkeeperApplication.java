@@ -32,6 +32,7 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import lombok.CustomLog;
 
 import java.io.IOException;
 import java.time.Clock;
@@ -39,9 +40,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+@CustomLog
 public class SpawnkeeperApplication extends Application {
-
-    private static final AppLog LOG = AppLog.of(SpawnkeeperApplication.class);
 
     private final AppStorage storage = AppStorage.create();
     /** Mistakes in the file have already been logged at the start of the program. */

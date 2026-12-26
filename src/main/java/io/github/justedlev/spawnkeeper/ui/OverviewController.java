@@ -1,6 +1,5 @@
 package io.github.justedlev.spawnkeeper.ui;
 
-import io.github.justedlev.spawnkeeper.files.AppLog;
 import io.github.justedlev.spawnkeeper.server.LocalNetwork;
 import io.github.justedlev.spawnkeeper.server.PlayerAddress;
 import io.github.justedlev.spawnkeeper.server.ResourceUsage;
@@ -14,6 +13,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
+import lombok.CustomLog;
 
 import java.net.SocketException;
 import java.time.Duration;
@@ -23,9 +23,9 @@ import java.util.OptionalDouble;
 import java.util.OptionalLong;
 
 /** The dashboard: cards and charts with the players and resource usage of the selected server. */
+@CustomLog
 public class OverviewController {
 
-    private static final AppLog LOG = AppLog.of(OverviewController.class);
     private static final String UNKNOWN = "\u2013";
     private static final double MB = 1024 * 1024;
     private static final String INTERNET_GUIDE =

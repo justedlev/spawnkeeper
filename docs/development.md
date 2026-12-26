@@ -273,9 +273,15 @@ meanwhile, as during a backup.
 their technical message.
 
 **Application log.** `AppLog` writes to `spawnkeeper.0.log` in the data folder and keeps one older file. Each class has
-its own log, `AppLog.of(MyClass.class)`, so its name is in every line. `LogFormatter` writes the lines like the default
-console pattern of [Spring Boot](https://docs.spring.io/spring-boot/reference/features/logging.html). It uses
-`java.util.logging`, because the pattern alone does not justify a library.
+its own log, so its name is in every line. Lombok adds it to classes with `@CustomLog` as the field `LOG`, as set in
+`lombok.config`. Do not use `@Slf4j` or `@CommonsLog`, because they go around `AppLog`. `LogFormatter`
+contains the pattern of the lines. Log4j writes the part before the message, and `LogFormatter` the message and errors.
+
+`AppLog` passes the messages to [Commons Logging](https://commons.apache.org/logging), which finds
+[Log4j](https://logging.apache.org/log4j/2.x/) on its own. `LogConfiguration` sets Log4j up in code, because the values
+come from `spawnkeeper.properties`, so a `log4j2.xml` has no effect. Always log through `AppLog` and not through one of
+the libraries, because it handles errors that can contain private data. The shutdown hook of Log4j is turned off in
+`log4j2.component.properties`, so that stopping the servers at the end is still logged.
 
 - **Events.** Log the main events with `info`, and failures that Spawnkeeper handles with `warn`. Use `debug` for
   details that only help to find an error. The setting `log.level` decides what is written.

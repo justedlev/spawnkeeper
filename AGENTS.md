@@ -40,9 +40,9 @@ The entry point is `SpawnkeeperLauncher`. JavaFX refuses to start `SpawnkeeperAp
   `messages_ru.properties`, with the same placeholders.
 - **Controllers** receive their services through a constructor that takes `UiContext`.
 - **Functional style.** Return `Optional` for "nothing found", and use streams for loops that only filter, map, or
-  collect. Use Lombok for constructors and accessors without logic, and Vavr only for the `Try` pattern in the
-  [development guide](docs/development.md#code-style). Never hide an exception in a `Try`, `Optional`, or stream. Keep
-  loops and `try`/`catch` where work must stop at the first error or be undone.
+  collect. Use Lombok for constructors and accessors without logic and for logs (`@CustomLog`), and Vavr only for the
+  `Try` pattern in the [development guide](docs/development.md#code-style). Never hide an exception in a `Try`,
+  `Optional`, or stream. Keep loops and `try`/`catch` where work must stop at the first error or be undone.
 - **Comments** explain why, not what. Match the style of the surrounding code.
 
 ## Protect user data

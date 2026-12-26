@@ -8,6 +8,7 @@ import io.github.justedlev.spawnkeeper.files.ServerFiles;
 import io.github.justedlev.spawnkeeper.model.BackupSchedule;
 import io.github.justedlev.spawnkeeper.model.ServerProfile;
 import io.vavr.control.Try;
+import lombok.CustomLog;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -15,9 +16,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /** The list of managed servers. Every change is saved immediately. All methods are thread-safe. */
+@CustomLog
 public final class ServerManager {
-
-    private static final AppLog LOG = AppLog.of(ServerManager.class);
 
     private final AppStorage storage;
     private final Configuration configuration;

@@ -1,38 +1,33 @@
 package io.github.justedlev.spawnkeeper.files;
 
 import io.github.justedlev.spawnkeeper.UserException;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.layout.AbstractStringLayout;
+import org.apache.logging.log4j.core.layout.PatternLayout;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystemException;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.IdentityHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.MissingResourceException;
 import java.util.Set;
-import java.util.logging.Formatter;
-import java.util.logging.Level;
-import java.util.logging.LogRecord;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Writes lines like the default console pattern of Spring Boot, which is this one without colors:
+ * Writes the log with this pattern of Log4j:
  *
- * <pre>%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p ${PID} --- [name] [%15.15t] %-40.40logger{39} : %m%n%wEx</pre>
+ * <pre>%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p %pid --- [%15.15t] %-40.40c{1.} : %m%ex%n</pre>
  *
- * <p>There is one difference: messages of errors are left out, because they can contain private data, such as a path
- * or a line of a file. Only messages that are known to be harmless stay.
+ * <p>Log4j writes the part before the message. The rest is written here, because {@code %ex} would include the messages
+ * of errors. They can contain private data, such as a path or a line of a file. Only messages that are known to be
+ * harmless stay.
  */
-final class LogFormatter extends Formatter {
+final class LogFormatter extends AbstractStringLayout {
 
-    private static final String APPLICATION = "spawnkeeper";
-    private static final DateTimeFormatter TIME =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.ROOT);
-    private static final int THREAD_LENGTH = 15;
-    private static final int LOGGER_LENGTH = 40;
+    private static final String START = "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p %pid --- [%15.15t] %-40.40c{1.} : ";
 
     /** The status of a service, or the number that the system gives when a program cannot be started. */
     private static final Pattern CODE = Pattern.compile(
@@ -42,52 +37,19 @@ final class LogFormatter extends Formatter {
             "There is not enough space on the disk", "Input/output error", "Read-only file system",
             "Too many open files", "Connection reset", "Broken pipe");
 
-    private final long processId = ProcessHandle.current().pid();
+    /** Would otherwise add the error itself, because the pattern does not contain it. */
+    private final PatternLayout start = PatternLayout.newBuilder().setPattern(START).setAlwaysWriteExceptions(false)
+            .build();
+
+    LogFormatter() {
+        super(StandardCharsets.UTF_8);
+    }
 
     @Override
-    public String format(LogRecord entry) {
-        // The record knows only the number of the thread. Handlers are called on the thread that logs.
-        String thread = Thread.currentThread().getName();
-        String line = String.format(Locale.ROOT, "%s %5s %d --- [%s] [%15s] %-40s : %s%n",
-                TIME.format(entry.getInstant().atZone(ZoneId.systemDefault())), level(entry.getLevel()), processId,
-                APPLICATION, end(thread, THREAD_LENGTH),
-                end(abbreviate(entry.getLoggerName(), LOGGER_LENGTH - 1), LOGGER_LENGTH),
-                clean(entry.getMessage()));
+    public String toSerializable(LogEvent entry) {
+        String line = start.toSerializable(entry) + clean(entry.getMessage().getFormattedMessage())
+                + System.lineSeparator();
         return entry.getThrown() == null ? line : line + trace(entry.getThrown());
-    }
-
-    private static String level(Level level) {
-        int value = level.intValue();
-        return value >= Level.SEVERE.intValue() ? "ERROR" : value >= Level.WARNING.intValue() ? "WARN"
-                : value >= Level.INFO.intValue() ? "INFO" : "DEBUG";
-    }
-
-    /** Text that is too long loses its beginning, as in Logback. */
-    private static String end(String text, int length) {
-        return text.substring(Math.max(0, text.length() - length));
-    }
-
-    /**
-     * Shortens packages to their first letter, from the left, until the name fits. The name of the class stays complete.
-     * This is what {@code %logger{39}} does in Logback, which also shortens a name that has exactly the given length.
-     */
-    static String abbreviate(String name, int limit) {
-        int classStart = name.lastIndexOf('.');
-        if (name.length() < limit || classStart < 0) {
-            return name;
-        }
-        StringBuilder result = new StringBuilder(name);
-        int position = 0;
-        int excess = name.length() - limit;
-        do {
-            int end = result.indexOf(".", position);
-            int removed = end - position - 1;
-            result.delete(position + 1, end);
-            excess -= removed;
-            classStart -= removed;
-            position += 2;
-        } while (excess > 0 && position < classStart);
-        return result.toString();
     }
 
     /** Further lines are indented, so that no text can look like an entry of its own. */
@@ -96,13 +58,9 @@ final class LogFormatter extends Formatter {
                 .replace("\n", System.lineSeparator() + "\t");
     }
 
-    /** Spring Boot puts an empty line before and after the stack trace. */
     private static String trace(Throwable error) {
         StringWriter text = new StringWriter();
-        PrintWriter writer = new PrintWriter(text);
-        writer.println();
-        copy(error, new IdentityHashMap<>()).printStackTrace(writer);
-        writer.println();
+        copy(error, new IdentityHashMap<>()).printStackTrace(new PrintWriter(text));
         return text.toString();
     }
 

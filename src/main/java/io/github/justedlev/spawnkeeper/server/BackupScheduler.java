@@ -1,8 +1,8 @@
 package io.github.justedlev.spawnkeeper.server;
 
-import io.github.justedlev.spawnkeeper.files.AppLog;
 import io.github.justedlev.spawnkeeper.files.Backups;
 import io.github.justedlev.spawnkeeper.server.AutomaticBackups.Attempt;
+import lombok.CustomLog;
 import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
@@ -22,10 +22,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * <p>Servers that cannot be backed up while they run are skipped, because every attempt would fail.
  */
+@CustomLog
 @RequiredArgsConstructor
 public final class BackupScheduler {
-
-    private static final AppLog LOG = AppLog.of(BackupScheduler.class);
 
     private final Clock clock;
     /** How long to wait after a failure, so that a full disk does not cause one attempt after another. */

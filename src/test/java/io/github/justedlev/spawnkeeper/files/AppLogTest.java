@@ -5,12 +5,13 @@ import io.github.justedlev.spawnkeeper.Configuration;
 import io.github.justedlev.spawnkeeper.UserException;
 import io.github.justedlev.spawnkeeper.model.ServerProfile;
 import io.github.justedlev.spawnkeeper.ui.Texts;
+import org.apache.commons.logging.LogFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
@@ -18,15 +19,15 @@ import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.logging.Logger;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class AppLogTest {
 
-    /** The parts of Spring Boot's pattern before the message. */
+    /** The time at the start of each line. */
     private static final String START = "\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}(?:Z|[+-]\\d\\d:\\d\\d) ";
     private static final AppLog LOG = AppLog.of(AppLogTest.class);
 
@@ -57,32 +58,18 @@ class AppLogTest {
     }
 
     @Test
-    void writesPatternOfSpringBoot() throws Exception {
+    void writesPattern() throws Exception {
         start("");
         onThread("main", () -> LOG.info("Ready"));
         onThread("JavaFX Application Thread", () -> LOG.warn("Careful"));
         long process = ProcessHandle.current().pid();
         List<String> lines = log().lines().toList();
-        assertTrue(lines.get(0).matches(START + " INFO " + process + " --- \\[spawnkeeper] \\[           main] "
-                + "i\\.g\\.j\\.spawnkeeper\\.files\\.AppLogTest       : Ready"), lines.get(0));
+        assertTrue(lines.get(0).matches(START + " INFO " + process + " --- \\[           main] "
+                + "i\\.g\\.j\\.s\\.f\\.AppLogTest {21}: Ready"), lines.get(0));
         // Names of threads that are too long lose their beginning.
-        assertTrue(lines.get(1).matches(START + " WARN " + process + " --- \\[spawnkeeper] \\[lication Thread] "
-                + "i\\.g\\.j\\.spawnkeeper\\.files\\.AppLogTest       : Careful"), lines.get(1));
+        assertTrue(lines.get(1).matches(START + " WARN " + process + " --- \\[lication Thread] "
+                + "i\\.g\\.j\\.s\\.f\\.AppLogTest {21}: Careful"), lines.get(1));
         assertEquals(2, lines.size());
-    }
-
-    /** Checked against the source code of Logback, which Spring Boot uses. */
-    @ParameterizedTest
-    @CsvSource({
-            "mainPackage.sub.sample.Bar, 5, m.s.s.Bar",
-            "mainPackage.sub.sample.Bar, 16, m.sub.sample.Bar",
-            "mainPackage.sub.sample.Bar, 26, m.sub.sample.Bar",
-            "mainPackage.sub.sample.Bar, 27, mainPackage.sub.sample.Bar",
-            "NameWithoutPackage, 5, NameWithoutPackage",
-            "io.github.justedlev.spawnkeeper.SpawnkeeperApplication, 39, i.g.j.s.SpawnkeeperApplication",
-            "io.github.justedlev.spawnkeeper.server.ServerProcess, 39, i.g.j.spawnkeeper.server.ServerProcess"})
-    void shortensPackages(String name, int limit, String expected) {
-        assertEquals(expected, LogFormatter.abbreviate(name, limit));
     }
 
     @Test
@@ -124,15 +111,13 @@ class AppLogTest {
         String log = log();
         List<String> lines = log.lines().toList();
         assertTrue(lines.get(0).matches(START
-                + "ERROR .* i\\.github\\.justedlev\\.spawnkeeper\\.ui\\.Texts +: Unexpected error"),
+                + "ERROR .* i\\.g\\.j\\.s\\.u\\.Texts +: Unexpected error"),
                 log);
-        assertEquals("", lines.get(1));
-        assertEquals("java.io.IOException (message left out)", lines.get(2));
-        assertTrue(lines.get(3).startsWith("\tat " + AppLogTest.class.getName() + ".logsShownErrorsWithStackTrace("),
+        assertEquals("java.io.IOException (message left out)", lines.get(1));
+        assertTrue(lines.get(2).startsWith("\tat " + AppLogTest.class.getName() + ".logsShownErrorsWithStackTrace("),
                 log);
         assertTrue(log.contains("\tSuppressed: java.nio.file.AccessDeniedException"), log);
         assertTrue(log.contains("Caused by: java.lang.IllegalStateException (message left out)"), log);
-        assertEquals("", lines.getLast());
         assertFalse(log.contains("private"), log);
     }
 
@@ -142,7 +127,7 @@ class AppLogTest {
         new Texts("en").describe(new UserException("error.java.missing", "/home/player/java"));
         String log = log();
         // The class that found the problem, and not the one that shows it.
-        assertTrue(log.contains(".AppLogTest       : error.java.missing"), log);
+        assertTrue(log.contains(".AppLogTest" + " ".repeat(21) + ": error.java.missing"), log);
         assertTrue(log.contains(" INFO "), log);
         assertFalse(log.contains("/home/player/java"), log);
         assertFalse(log.contains("\tat "), log);
@@ -212,7 +197,7 @@ class AppLogTest {
     @Test
     void keepsMessagesOfLibrariesOut() throws IOException {
         start("log.level=DEBUG");
-        Logger.getLogger("org.example.Library").severe("library");
+        LogFactory.getLog("org.example.Library").error("library");
         assertFalse(log().contains("library"), log());
     }
 
@@ -234,6 +219,25 @@ class AppLogTest {
             // A file is replaced after the message that exceeds the limit.
             assertTrue(Files.size(path) < 2 * limit, path + ": " + Files.size(path));
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 4})
+    void keepsChosenNumberOfFiles(int count) throws IOException {
+        // Both signs have a special meaning in the file names of Log4j.
+        Path data = directory.resolve("100% ${new}");
+        Path settings = Files.writeString(directory.resolve("test.properties"), "log.files=" + count);
+        file = new LogFile(data);
+        AppLog.start(data, Configuration.load(settings).configuration(), 2000);
+        for (int i = 0; i < 200; i++) {
+            LOG.info("message " + i);
+        }
+        try (Stream<Path> list = Files.list(data)) {
+            assertEquals(IntStream.range(0, count).mapToObj(i -> "spawnkeeper." + i + ".log").toList(),
+                    list.map(path -> path.getFileName().toString()).sorted().toList());
+        }
+        assertTrue(log().endsWith(": message 199" + System.lineSeparator()), log());
+        assertTrue(Files.size(data.resolve("spawnkeeper.0.log")) < 4000);
     }
 
     @Test

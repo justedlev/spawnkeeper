@@ -1,6 +1,5 @@
 package io.github.justedlev.spawnkeeper;
 
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
@@ -21,7 +20,6 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.TreeSet;
 import java.util.function.Function;
-import java.util.logging.Level;
 
 /**
  * Technical settings that have no place in the interface. The defaults are in {@code spawnkeeper.properties} in the
@@ -41,16 +39,9 @@ public record Configuration(URI mojang, URI paper, URI purpur, URI fabric, URI q
 
     public static final String FILE = "spawnkeeper.properties";
 
-    /** The levels of the log file, with the names that Spring Boot uses. */
-    @Getter
-    @RequiredArgsConstructor
+    /** The levels of the log file. Log4j has levels with the same names. */
     public enum LogLevel {
-        ERROR(Level.SEVERE),
-        WARN(Level.WARNING),
-        INFO(Level.INFO),
-        DEBUG(Level.FINE);
-
-        private final Level level;
+        ERROR, WARN, INFO, DEBUG
     }
 
     /** @param problems why some values of the user are not used, for the log */

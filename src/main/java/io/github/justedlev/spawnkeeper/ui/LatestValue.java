@@ -1,7 +1,7 @@
 package io.github.justedlev.spawnkeeper.ui;
 
-import io.github.justedlev.spawnkeeper.files.AppLog;
 import io.github.justedlev.spawnkeeper.server.Server;
+import lombok.CustomLog;
 
 import java.time.Duration;
 import java.util.Optional;
@@ -11,9 +11,8 @@ import java.util.concurrent.Future;
  * Reads something about the shown server in the background, and again from time to time. Only one reading runs at once.
  * All methods belong to the interface thread.
  */
+@CustomLog
 final class LatestValue<T> {
-
-    private static final AppLog LOG = AppLog.of(LatestValue.class);
 
     /** Reads the value on a background thread. It should stop when it is interrupted. */
     @FunctionalInterface

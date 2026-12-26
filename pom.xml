@@ -17,9 +17,11 @@
         <maven.compiler.release>25</maven.compiler.release>
         <compiler.plugin.version>3.16.0</compiler.plugin.version>
         <surefire.plugin.version>3.7.0</surefire.plugin.version>
+        <commons-logging.version>1.4.0</commons-logging.version>
         <jackson.version>2.23.1</jackson.version>
         <javafx.version>27.0.1.1</javafx.version>
         <materialfx.version>11.17.0</materialfx.version>
+        <log4j.version>2.26.1</log4j.version>
         <oshi.version>7.9.0</oshi.version>
         <slf4j.version>2.0.20</slf4j.version>
         <vavr.version>1.1.0</vavr.version>
@@ -72,6 +74,20 @@
             <groupId>io.vavr</groupId>
             <artifactId>vavr</artifactId>
             <version>${vavr.version}</version>
+        </dependency>
+
+        <!-- The application logs through this, and it finds Log4j on its own. See AppLog -->
+        <dependency>
+            <groupId>commons-logging</groupId>
+            <artifactId>commons-logging</artifactId>
+            <version>${commons-logging.version}</version>
+        </dependency>
+
+        <!-- Not only at runtime, because LogConfiguration sets it up in code -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <version>${log4j.version}</version>
         </dependency>
 
         <!-- Only needed to compile, so it is not part of the application -->

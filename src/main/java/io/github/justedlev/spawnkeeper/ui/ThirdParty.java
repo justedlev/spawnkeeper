@@ -34,21 +34,25 @@ final class ThirdParty {
     private static final String GPL = "GNU GPL 2.0 with the Classpath Exception";
 
     /** Libraries by the group ID of their developer. */
-    private static final Map<String, Component> LIBRARIES = Map.of(
-            "org.openjfx", new Component("JavaFX", GPL, "https://openjfx.io/", null, List.of()),
-            "io.github.palexdev", new Component("MaterialFX", "GNU LGPL 3.0",
-                    "https://github.com/palexdev/MaterialFX", null, List.of()),
-            "com.fasterxml.jackson.dataformat", new Component("Jackson TOML", APACHE,
-                    "https://github.com/FasterXML/jackson-dataformats-text", null, List.of()),
-            "com.fasterxml.jackson.core", new Component("Jackson", APACHE,
-                    "https://github.com/FasterXML/jackson", null, List.of()),
-            "com.github.oshi", new Component("OSHI", MIT, "https://github.com/oshi/oshi", null, List.of()),
-            "net.java.dev.jna", new Component("Java Native Access (JNA)", APACHE,
-                    "https://github.com/java-native-access/jna", null, List.of()),
-            "org.slf4j", new Component("SLF4J", MIT, "https://www.slf4j.org/", null, List.of()),
-            "io.vavr", new Component("Vavr", APACHE, "https://github.com/vavr-io/vavr", null, List.of()),
-            "org.jspecify", new Component("JSpecify", APACHE, "https://github.com/jspecify/jspecify", null,
-                    List.of()));
+    private static final Map<String, Component> LIBRARIES = Map.ofEntries(
+            Map.entry("org.openjfx", new Component("JavaFX", GPL, "https://openjfx.io/", null, List.of())),
+            Map.entry("io.github.palexdev", new Component("MaterialFX", "GNU LGPL 3.0",
+                    "https://github.com/palexdev/MaterialFX", null, List.of())),
+            Map.entry("com.fasterxml.jackson.dataformat", new Component("Jackson TOML", APACHE,
+                    "https://github.com/FasterXML/jackson-dataformats-text", null, List.of())),
+            Map.entry("com.fasterxml.jackson.core", new Component("Jackson", APACHE,
+                    "https://github.com/FasterXML/jackson", null, List.of())),
+            Map.entry("com.github.oshi", new Component("OSHI", MIT, "https://github.com/oshi/oshi", null, List.of())),
+            Map.entry("net.java.dev.jna", new Component("Java Native Access (JNA)", APACHE,
+                    "https://github.com/java-native-access/jna", null, List.of())),
+            Map.entry("commons-logging", new Component("Apache Commons Logging", APACHE,
+                    "https://commons.apache.org/logging", null, List.of())),
+            Map.entry("org.apache.logging.log4j", new Component("Apache Log4j", APACHE,
+                    "https://logging.apache.org/log4j/2.x/", null, List.of())),
+            Map.entry("org.slf4j", new Component("SLF4J", MIT, "https://www.slf4j.org/", null, List.of())),
+            Map.entry("io.vavr", new Component("Vavr", APACHE, "https://github.com/vavr-io/vavr", null, List.of())),
+            Map.entry("org.jspecify", new Component("JSpecify", APACHE, "https://github.com/jspecify/jspecify", null,
+                    List.of())));
 
     private static final List<Component> OTHER = List.of(
             new Component("Font Awesome Free", FONT, "https://fontawesome.com/",

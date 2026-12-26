@@ -1,10 +1,10 @@
 package io.github.justedlev.spawnkeeper.mods.local;
 
 import io.github.justedlev.spawnkeeper.UserException;
-import io.github.justedlev.spawnkeeper.files.AppLog;
 import io.github.justedlev.spawnkeeper.files.ServerLayout;
 import io.github.justedlev.spawnkeeper.server.Server;
 import lombok.AccessLevel;
+import lombok.CustomLog;
 import lombok.NoArgsConstructor;
 
 import java.io.IOException;
@@ -19,10 +19,10 @@ import java.util.List;
 import java.util.Map;
 
 /** Copies mods from a client to a server: all of them, or none if something fails. */
+@CustomLog
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ModCopy {
 
-    private static final AppLog LOG = AppLog.of(ModCopy.class);
     /** Mod loaders only read files that end with .jar, so an unfinished copy is never loaded. */
     private static final String PREFIX = ".spawnkeeper-";
     private static final String SUFFIX = ".part";

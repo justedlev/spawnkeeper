@@ -1,7 +1,7 @@
 package io.github.justedlev.spawnkeeper.ui;
 
 import io.github.justedlev.spawnkeeper.UserException;
-import io.github.justedlev.spawnkeeper.files.AppLog;
+import lombok.CustomLog;
 import lombok.Getter;
 
 import java.io.IOException;
@@ -26,9 +26,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** User interface texts in the selected language. */
+@CustomLog
 public final class Texts {
 
-    private static final AppLog LOG = AppLog.of(Texts.class);
     private static final String DEFAULT = "en";
     private static final Pattern FILE = Pattern.compile("(?:.*/)?messages(?:_(\\w+))?\\.properties");
     private static final SortedMap<String, String> LANGUAGES = findLanguages();

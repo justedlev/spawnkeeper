@@ -643,7 +643,7 @@ and folders, but lines from older versions can contain folder names, which often
 Each line shows the time, the level, the process ID, the thread, the part of Spawnkeeper, and the message:
 
 ```text
-2026-01-15T12:00:00.123+02:00  INFO 12345 --- [spawnkeeper] [           main] i.g.j.s.SpawnkeeperApplication           : Spawnkeeper started
+2026-01-15T12:00:00.123+02:00  INFO 12345 --- [           main] i.g.j.s.SpawnkeeperApplication           : Spawnkeeper started
 ```
 
 A server appears as `Server` with 8 characters, for example `Server 3f2a9c1e`. To find out which one it is, search for
