@@ -36,8 +36,12 @@ public final class ServerMods {
      * @param updates newer versions by checksum of the installed file
      * @param problem why the catalog could not be asked, or null. The mods are then unknown.
      */
-    public record Overview(ModTarget target, List<InstalledMod> mods, Map<String, ModVersion> updates,
-                           Exception problem) {
+    public record Overview(
+            ModTarget target,
+            List<InstalledMod> mods,
+            Map<String, ModVersion> updates,
+            Exception problem
+    ) {
 
         public Optional<ModVersion> update(InstalledMod mod) {
             return Optional.ofNullable(updates.get(mod.entry().sha512()));
@@ -58,7 +62,8 @@ public final class ServerMods {
         } catch (IOException | UserException e) {
             // Without a connection, the files can still be shown and removed.
             return new Overview(target, entries.stream()
-                    .map(entry -> new InstalledMod(entry, null, entry.fileName())).toList(), Map.of(), e);
+                    .map(entry -> new InstalledMod(entry, null, entry.fileName()))
+                    .toList(), Map.of(), e);
         }
     }
 
@@ -69,8 +74,10 @@ public final class ServerMods {
                 versions.values().stream().map(ModVersion::projectId).collect(Collectors.toSet()));
         return entries.stream().map(entry -> {
             ModVersion version = versions.get(entry.sha512());
-            String title = Optional.ofNullable(version).map(known -> projects.get(known.projectId()))
-                    .map(ModProject::title).orElse(entry.fileName());
+            String title = Optional.ofNullable(version)
+                    .map(known -> projects.get(known.projectId()))
+                    .map(ModProject::title)
+                    .orElse(entry.fileName());
             return new InstalledMod(entry, version, title);
         }).toList();
     }
@@ -164,7 +171,8 @@ public final class ServerMods {
             String name = change.version().file().name();
             LOG.info(server.profile().logName() + (change.replaced().isEmpty() ? ": installed the mod " + name
                     : ": updated a mod to " + name + " from " + change.replaced().stream()
-                    .map(ServerMods::logName).collect(Collectors.joining(", "))));
+                    .map(ServerMods::logName)
+                    .collect(Collectors.joining(", "))));
         }
     }
 

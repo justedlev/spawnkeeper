@@ -160,7 +160,9 @@ public final class ServerManager {
 
     /** The path without symbolic links, so different paths of the same folder are equal. */
     private static Path realPath(Path path) {
-        return Try.of(path::toRealPath).recover(IOException.class, e -> path.toAbsolutePath().normalize()).get();
+        return Try.of(path::toRealPath)
+                .recover(IOException.class, e -> path.toAbsolutePath().normalize())
+                .get();
     }
 
     public boolean hasActiveServers() {

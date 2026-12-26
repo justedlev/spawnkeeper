@@ -121,8 +121,10 @@ public class SpawnkeeperApplication extends Application {
 
     /** The language and the theme for errors that appear before the settings are loaded. */
     private AppStorage.Settings savedSettings() {
-        return Try.of(storage::loadSettings).recover(IOException.class,
-                e -> new AppStorage.Settings("en", Map.of(), true, Theme.DARK, true)).get();
+        return Try.of(storage::loadSettings)
+                .recover(IOException.class,
+                        e -> new AppStorage.Settings("en", Map.of(), true, Theme.DARK, true))
+                .get();
     }
 
     private Themes createThemes(Theme theme) {

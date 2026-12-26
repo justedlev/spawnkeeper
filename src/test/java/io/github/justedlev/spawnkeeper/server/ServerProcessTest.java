@@ -135,7 +135,8 @@ class ServerProcessTest {
         server.start();
         awaitState(ServerState.RUNNING);
         assertEquals(1, ProcessHandle.current().children()
-                .filter(child -> child.info().command().orElse("").contains("java")).count());
+                .filter(child -> child.info().command().orElse("").contains("java"))
+                .count());
         server.process().kill();
         awaitState(ServerState.STOPPED);
     }

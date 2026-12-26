@@ -21,10 +21,20 @@ import java.util.UUID;
  * @param serverArguments additional arguments for the server, in the same form
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record ServerProfile(String id, String name, String directory, String jarName,
-                            int minRamMb, int maxRamMb, String javaPath,
-                            String javaArguments, String serverArguments,
-                            boolean serverWindow, boolean skipOutdatedWarning, boolean autoRestart) {
+public record ServerProfile(
+        String id,
+        String name,
+        String directory,
+        String jarName,
+        int minRamMb,
+        int maxRamMb,
+        String javaPath,
+        String javaArguments,
+        String serverArguments,
+        boolean serverWindow,
+        boolean skipOutdatedWarning,
+        boolean autoRestart
+) {
 
     public static final int LOWEST_RAM_MB = 512;
     private static final int LOGGED_ID_LENGTH = 8;
@@ -58,7 +68,8 @@ public record ServerProfile(String id, String name, String directory, String jar
     private static ForgeFiles.Memory forgeMemory(Path directory) {
         // The limits are only a suggestion, and the user sees them in the settings.
         return Try.of(() -> ForgeFiles.memory(directory))
-                .recover(IOException.class, e -> new ForgeFiles.Memory(null, null)).get();
+                .recover(IOException.class, e -> new ForgeFiles.Memory(null, null))
+                .get();
     }
 
     public ServerProfile withPaths(String newDirectory, String newJavaPath) {
@@ -103,7 +114,10 @@ public record ServerProfile(String id, String name, String directory, String jar
     }
 
     private static boolean isFile(String path) {
-        return Try.of(() -> Files.isRegularFile(Path.of(path))).recover(InvalidPathException.class, e -> false).get();
+        return Try.of(() -> Path.of(path))
+                .map(Files::isRegularFile)
+                .recover(InvalidPathException.class, e -> false)
+                .get();
     }
 
 }

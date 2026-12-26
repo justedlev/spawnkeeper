@@ -22,8 +22,15 @@ import java.util.stream.Stream;
  * @param damaged  names of the files that cannot be read
  * @param warnings differences between the client and the server
  */
-public record ClientScan(GameSetup client, GameSetup server, List<ModFile> mods, List<Existing> existing,
-                         List<String> damaged, List<Warning> warnings, List<ModFile> serverMods) {
+public record ClientScan(
+        GameSetup client,
+        GameSetup server,
+        List<ModFile> mods,
+        List<Existing> existing,
+        List<String> damaged,
+        List<Warning> warnings,
+        List<ModFile> serverMods
+) {
 
     /** A mod on both sides, possibly in different versions. */
     public record Existing(ModFile mod, ModFile onServer) {
@@ -99,7 +106,9 @@ public record ClientScan(GameSetup client, GameSetup server, List<ModFile> mods,
         List<Path> files;
         try (Stream<Path> stream = Files.list(directory)) {
             files = stream.filter(file -> file.getFileName().toString().endsWith(".jar"))
-                    .filter(Files::isRegularFile).sorted().toList();
+                    .filter(Files::isRegularFile)
+                    .sorted()
+                    .toList();
         }
         for (Path file : files) {
             if (Thread.interrupted()) {
@@ -118,7 +127,8 @@ public record ClientScan(GameSetup client, GameSetup server, List<ModFile> mods,
     /** The only loader that can run all of these mods. */
     private static Loader commonLoader(List<ModFile> mods) {
         List<Loader> common = Stream.of(Loader.FABRIC, Loader.FORGE, Loader.NEOFORGE)
-                .filter(loader -> mods.stream().allMatch(mod -> canLoad(loader, mod))).toList();
+                .filter(loader -> mods.stream().allMatch(mod -> canLoad(loader, mod)))
+                .toList();
         if (common.isEmpty() && mods.stream().allMatch(mod -> canLoad(Loader.QUILT, mod))) {
             // Quilt also loads mods for Fabric, so only a mod that Fabric cannot load tells them apart.
             return Loader.QUILT;

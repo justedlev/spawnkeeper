@@ -227,7 +227,9 @@ public class SettingsController {
     }
 
     private String names(List<Path> files) {
-        String names = files.stream().limit(LISTED_FILES).map(file -> file.getFileName().toString())
+        String names = files.stream()
+                .limit(LISTED_FILES)
+                .map(file -> file.getFileName().toString())
                 .collect(Collectors.joining(", "));
         int more = files.size() - LISTED_FILES;
         return more > 0 ? texts.get("delete.more", names, more) : names;

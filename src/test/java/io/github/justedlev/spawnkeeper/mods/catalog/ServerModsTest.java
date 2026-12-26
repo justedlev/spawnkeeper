@@ -92,7 +92,8 @@ class ServerModsTest {
         Overview overview = service.load(server);
         assertEquals(List.of("Mod A", "Mod B", "Mod C"), overview.mods().stream().map(InstalledMod::title).toList());
         assertEquals(List.of("Mod A"), ServerMods.dependents(overview, overview.mods().get(1)).stream()
-                .map(InstalledMod::title).toList());
+                .map(InstalledMod::title)
+                .toList());
         assertProblem("error.catalog.installed", () -> install("A"));
     }
 
@@ -193,7 +194,8 @@ class ServerModsTest {
         Overview overview = service.load(server);
         InstalledMod library = overview.mods().stream().filter(mod -> mod.isProject(quilt)).findFirst().orElseThrow();
         assertEquals(List.of("Mod A", "Mod B"), ServerMods.dependents(overview, library).stream()
-                .map(InstalledMod::title).toList());
+                .map(InstalledMod::title)
+                .toList());
     }
 
     @Test
@@ -375,7 +377,8 @@ class ServerModsTest {
         assertEquals(ModSide.UNKNOWN, ModSide.of("something new"));
         assertEquals(ModSide.SERVER_ONLY, ModSide.of("server_only"));
         assertEquals(Set.of(ModSide.CLIENT_ONLY, ModSide.SINGLEPLAYER_ONLY), Set.of(ModSide.values()).stream()
-                .filter(side -> !side.worksOnServer()).collect(Collectors.toSet()));
+                .filter(side -> !side.worksOnServer())
+                .collect(Collectors.toSet()));
     }
 
     private void useForge(String version) throws Exception {
@@ -402,7 +405,8 @@ class ServerModsTest {
             for (InstalledMod mod : service.load(server).mods()) {
                 service.remove(server, mod);
             }
-            List<String> messages = log.read().lines().map(line -> line.replaceFirst(".* : Server \\w{8}: ", ""))
+            List<String> messages = log.read().lines()
+                    .map(line -> line.replaceFirst(".* : Server \\w{8}: ", ""))
                     .toList();
             assertEquals(List.of("updated a mod to A-a2.jar from A-a1.jar", "installed the mod B-b1.jar",
                     "removed the mod A-a2.jar", "removed the mod (unknown to Modrinth)",
@@ -420,7 +424,8 @@ class ServerModsTest {
 
     private InstallPlan install(String... projects) throws Exception {
         return service.planInstall(service.load(server), List.of(projects).stream()
-                .map(id -> new ModProject(id, "Mod " + id, "", "", 0)).toList());
+                .map(id -> new ModProject(id, "Mod " + id, "", "", 0))
+                .toList());
     }
 
     private void put(String id) throws IOException {

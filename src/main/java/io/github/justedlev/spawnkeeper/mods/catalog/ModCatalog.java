@@ -65,12 +65,16 @@ public final class ModCatalog {
         List<List<String>> facets = List.of(List.of("project_type:mod"),
                 target.loaderIds().stream().map(loader -> "categories:" + loader).toList(),
                 List.of("versions:" + target.gameVersion()),
-                Stream.of(ModSide.values()).filter(ModSide::worksOnServer)
-                        .map(side -> "environment:" + side.id()).toList());
+                Stream.of(ModSide.values())
+                        .filter(ModSide::worksOnServer)
+                        .map(side -> "environment:" + side.id())
+                        .toList());
         JsonNode result = get("search", Map.of("query", query.trim(), "facets", MAPPER.writeValueAsString(facets),
                 "index", query.isBlank() ? "downloads" : "relevance", "limit", "50"));
-        return result.path("hits").valueStream().filter(node -> isId(node.path("project_id")))
-                .map(node -> project(node, "project_id")).toList();
+        return result.path("hits").valueStream()
+                .filter(node -> isId(node.path("project_id")))
+                .map(node -> project(node, "project_id"))
+                .toList();
     }
 
     Map<String, ModProject> projects(Collection<String> ids) throws IOException, InterruptedException, UserException {
@@ -95,9 +99,12 @@ public final class ModCatalog {
                 "loaders", MAPPER.writeValueAsString(target.loaderIds()),
                 "game_versions", MAPPER.writeValueAsString(List.of(target.gameVersion())),
                 "include_changelog", "false"));
-        return result.valueStream().map(this::version).flatMap(Optional::stream)
+        return result.valueStream()
+                .map(this::version)
+                .flatMap(Optional::stream)
                 .filter(version -> version.projectId().equals(projectId) && isInstallable(version, target))
-                .sorted(bestFirst(target)).toList();
+                .sorted(bestFirst(target))
+                .toList();
     }
 
     /** Releases first, then versions made for the loader itself, then the newest. */
@@ -219,7 +226,8 @@ public final class ModCatalog {
         }
         List<Dependency> dependencies = node.path("dependencies").valueStream().map(ModCatalog::dependency).toList();
         Instant published = Try.of(() -> Instant.parse(node.path("date_published").asText()))
-                .recover(DateTimeParseException.class, e -> Instant.EPOCH).get();
+                .recover(DateTimeParseException.class, e -> Instant.EPOCH)
+                .get();
         return Optional.of(new ModVersion(node.path("id").asText(), node.path("project_id").asText(),
                 line(node.path("version_number")), strings(node.path("game_versions")), strings(node.path("loaders")),
                 ModSide.of(node.path("environment").asText()), node.path("version_type").asText().equals("release"),
@@ -248,12 +256,17 @@ public final class ModCatalog {
      * file cannot be verified.
      */
     private Optional<ModVersion.File> file(JsonNode nodes) {
-        JsonNode selected = nodes.valueStream().filter(node -> node.path("primary").asBoolean()).findFirst()
+        JsonNode selected = nodes.valueStream()
+                .filter(node -> node.path("primary").asBoolean())
+                .findFirst()
                 .orElse(nodes.path(0));
         String checksum = selected.path("hashes").path("sha512").asText().toLowerCase(Locale.ROOT);
-        Optional<URI> address = Try.of(() -> Optional.of(URI.create(selected.path("url").asText())))
-                .recover(IllegalArgumentException.class, e -> Optional.empty()).get();
-        return address.filter(this::isTrusted).filter(uri -> SHA512.matcher(checksum).matches())
+        return Try.of(() -> URI.create(selected.path("url").asText()))
+                .map(Optional::of)
+                .recover(IllegalArgumentException.class, e -> Optional.empty())
+                .get()
+                .filter(this::isTrusted)
+                .filter(uri -> SHA512.matcher(checksum).matches())
                 .map(uri -> new ModVersion.File(selected.path("filename").asText(), uri, checksum,
                         selected.path("size").asLong()));
     }

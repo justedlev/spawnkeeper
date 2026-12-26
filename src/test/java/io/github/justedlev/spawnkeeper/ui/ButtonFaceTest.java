@@ -50,7 +50,8 @@ class ButtonFaceTest {
         TestWindow.onInterface(() -> {
             VBox root = new VBox(nodes);
             root.getStylesheets().addAll(Stream.of("style.css", "theme-dark.css")
-                    .map(name -> Themes.class.getResource("/gui/" + name).toExternalForm()).toList());
+                    .map(name -> Themes.class.getResource("/gui/" + name).toExternalForm())
+                    .toList());
             stage = new Stage();
             stage.setScene(new Scene(root, 500, 400));
             stage.show();
@@ -252,7 +253,8 @@ class ButtonFaceTest {
         }
         TestWindow.onInterface(() -> {
             assertEquals(List.of(), Stream.of(comboBox, spinner)
-                    .flatMap(control -> control.lookupAll(".button-face").stream()).toList());
+                    .flatMap(control -> control.lookupAll(".button-face").stream())
+                    .toList());
             return null;
         });
     }

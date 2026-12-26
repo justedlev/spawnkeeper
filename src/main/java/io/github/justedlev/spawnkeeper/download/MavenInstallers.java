@@ -47,7 +47,8 @@ final class MavenInstallers {
         NodeList versions = parse(downloader.content(folder.resolve("maven-metadata.xml")))
                 .getElementsByTagName("version");
         return IntStream.range(0, versions.getLength())
-                .mapToObj(index -> versions.item(index).getTextContent().trim()).toList();
+                .mapToObj(index -> versions.item(index).getTextContent().trim())
+                .toList();
     }
 
     private static Document parse(byte[] xml) throws IOException {

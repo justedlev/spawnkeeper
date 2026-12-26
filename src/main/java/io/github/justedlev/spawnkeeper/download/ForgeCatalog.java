@@ -49,7 +49,8 @@ public final class ForgeCatalog implements ServerSource {
     @Override
     public List<Version> versions() throws IOException, InterruptedException, UserException {
         NavigableMap<String, List<String>> builds = installers.versions().stream()
-                .map(BUILD::matcher).filter(Matcher::matches)
+                .map(BUILD::matcher)
+                .filter(Matcher::matches)
                 .filter(build -> MavenInstallers.BY_NUMBER.compare(build.group(1), OLDEST) >= 0)
                 .collect(Collectors.groupingBy(build -> build.group(1), () -> new TreeMap<>(MavenInstallers.BY_NUMBER),
                         Collectors.mapping(build -> build.group(2), Collectors.toList())));

@@ -34,14 +34,17 @@ final class SyncPlanPane extends VBox {
         rows.getStyleClass().add("rows");
         for (ClientNeed need : List.of(ClientNeed.REQUIRED, ClientNeed.OPTIONAL, ClientNeed.UNKNOWN)) {
             List<Item> items = plan.items().stream()
-                    .filter(item -> item.need() == need && item.state() != State.PRESENT).toList();
+                    .filter(item -> item.need() == need && item.state() != State.PRESENT)
+                    .toList();
             if (!items.isEmpty()) {
                 rows.getChildren().add(InstallPlanPane.wrapped(texts.get("catalog.sync." + need), "section"));
                 items.forEach(item -> rows.getChildren().add(row(item)));
             }
         }
         addNames(rows, "catalog.sync.present", plan.items().stream()
-                .filter(item -> item.state() == State.PRESENT).map(Item::title).toList());
+                .filter(item -> item.state() == State.PRESENT)
+                .map(Item::title)
+                .toList());
         addNames(rows, "catalog.sync.server-only", plan.serverOnly());
         update();
 

@@ -54,7 +54,8 @@ public class ConsoleController {
 
     /** The style classes of the lines. */
     private static final List<String> LOOKS = Stream.of(ConsoleLine.Kind.values())
-            .map(kind -> kind.name().toLowerCase(Locale.ROOT)).toList();
+            .map(kind -> kind.name().toLowerCase(Locale.ROOT))
+            .toList();
 
     private final UiContext context;
     private final Texts texts;
@@ -236,8 +237,10 @@ public class ConsoleController {
     private void filter() {
         List<ConsoleLine> selected = List.copyOf(lines.getSelectionModel().getSelectedItems());
         scroll.replace(all.stream().filter(this::isShown).toList(), lines.getSelectionModel().getSelectedIndex());
-        int[] indices = selected.stream().filter(this::isShown)
-                .mapToInt(line -> ConsoleLine.indexFrom(lines.getItems(), line.number())).toArray();
+        int[] indices = selected.stream()
+                .filter(this::isShown)
+                .mapToInt(line -> ConsoleLine.indexFrom(lines.getItems(), line.number()))
+                .toArray();
         if (indices.length > 0) {
             lines.getSelectionModel().selectIndices(indices[0], indices);
         }
@@ -353,7 +356,8 @@ public class ConsoleController {
             return;
         }
         scroll.show(index, match.getMinY(), match.getHeight());
-        lines.lookupAll(".scroll-bar").stream().map(ScrollBar.class::cast)
+        lines.lookupAll(".scroll-bar").stream()
+                .map(ScrollBar.class::cast)
                 .filter(bar -> bar.getOrientation() == Orientation.HORIZONTAL && bar.isVisible())
                 .filter(bar -> match.getMinX() < bar.getValue() || match.getMaxX() > bar.getValue() + bar.getWidth())
                 .forEach(bar -> bar.setValue(Math.clamp(match.getMinX() - bar.getWidth() / 3, 0, bar.getMax())));

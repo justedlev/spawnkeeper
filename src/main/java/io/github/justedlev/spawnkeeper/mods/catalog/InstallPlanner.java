@@ -42,7 +42,8 @@ final class InstallPlanner {
                 throw new UserException("error.catalog.installed", project.title());
             }
             versions.add(catalog.versions(project.id(), target).stream()
-                    .filter(version -> version.side().worksOnServer()).findFirst()
+                    .filter(version -> version.side().worksOnServer())
+                    .findFirst()
                     .orElseThrow(() -> new UserException("error.catalog.no-version", project.title(),
                             target.loader().title(), target.gameVersion())));
         }
@@ -96,7 +97,8 @@ final class InstallPlanner {
                     target.loader().title(), target.gameVersion());
         }
         Optional<ModVersion> added = candidates.stream()
-                .filter(candidate -> candidate.side().worksOnServer()).findFirst();
+                .filter(candidate -> candidate.side().worksOnServer())
+                .findFirst();
         if (added.isEmpty()) {
             lookup.notice("catalog.notice.client-only", lookup.title(parent.projectId()), lookup.title(project));
         }
@@ -105,8 +107,10 @@ final class InstallPlanner {
 
     private boolean isPresent(String project) {
         // An installed version for another Minecraft version does not help, so it is replaced.
-        return Stream.concat(planned.values().stream(), installed.stream().filter(InstalledMod::isKnown)
-                        .map(InstalledMod::version).filter(version -> version.fits(target)))
+        return Stream.concat(planned.values().stream(), installed.stream()
+                        .filter(InstalledMod::isKnown)
+                        .map(InstalledMod::version)
+                        .filter(version -> version.fits(target)))
                 .map(ModVersion::projectId)
                 .anyMatch(id -> id.equals(project) || QuiltLibraries.replaces(target, id, project));
     }

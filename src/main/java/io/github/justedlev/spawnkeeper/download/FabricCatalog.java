@@ -52,7 +52,8 @@ public final class FabricCatalog implements ServerSource {
 
     private String newestStable(String component) throws IOException, InterruptedException, UserException {
         return downloader.json(service.resolve("v2/versions/" + component)).valueStream()
-                .filter(node -> node.path("stable").asBoolean()).findFirst()
+                .filter(node -> node.path("stable").asBoolean())
+                .findFirst()
                 .map(node -> Downloader.encode(node.path("version").asText()))
                 .orElseThrow(() -> new IOException("Fabric: no stable " + component));
     }

@@ -67,14 +67,34 @@ mod files may come from, checksums, limits for archives, and the `User-Agent`.
 
 ## Code style
 
-The code uses a functional style where it makes the code clearer, not everywhere.
+The code uses a functional style where it makes the code clearer, not everywhere. The
+[cheat sheet](../.claude/skills/spawnkeeper-java-style/SKILL.md) has the short form, which Claude Code also loads as a
+skill. Update both together.
 
 **Optional.** A method returns `Optional` if it may find nothing. Fields, parameters, and record components do not use
-it: they can be null, and their comment says so.
+it: they can be null, and their comment says so. Use the result as one chain of methods, from the source to the final
+value: `filter` and `map` for the steps, then `orElse`, `orElseThrow`, or `ifPresentOrElse`. Do not store it in a
+variable only to call `isPresent` and `get`, unless the next step throws a checked exception. For a simple condition
+without an `Optional`, use `if`.
 
 **Streams.** They replace loops that only filter, map, or collect. Keep a loop if its body throws a checked exception,
 stops early to report a problem, or tracks several values. Close streams over files, such as those of `Files.list`.
 `Collectors.toMap` fails if a key appears twice, for example when a server has two copies of the same mod.
+
+**Chains.** A chain that does not fit on one line has every operation on its own line. The source, such as
+`mods.stream()`, stays on the first one. Calls around a lambda with a block, such as `.map(entry -> {`, may stay
+together.
+
+**Records.** If the header of a record does not fit on one line, every component has its own line:
+
+```java
+public record CopyPlan(
+        List<ModFile> selected,
+        List<ModFile> dependencies,
+        Map<String, Set<String>> missing,
+        Set<String> conflicts
+) {
+```
 
 **Lombok.** `@NoArgsConstructor(access = AccessLevel.PRIVATE)` is for classes with only static methods, and
 `@RequiredArgsConstructor` for constructors that only assign fields. `@Getter` creates accessors with names like those
@@ -83,16 +103,31 @@ of records, such as `title()`, because of `lombok.config`. That file also forbid
 needed to compile, so it is not part of the application. It prints a warning about `sun.misc.Unsafe`
 during the build. IntelliJ IDEA supports it without a plugin, and other editors may need one.
 
-**Vavr.** It has one purpose: a default value for one type of exception.
+**Vavr.** Only `Try` is used, and only to replace one type of exception with a default value. Write it as a chain of
+methods with one operation per line, except inside a lambda. `of` contains only the first call that can fail. Every
+further step is a `map`, or a `mapTry` if it throws a checked exception:
 
 ```java
-return Try.of(() -> ForgeFiles.memory(directory))
-        .recover(IOException.class, e -> new ForgeFiles.Memory(null, null)).get();
+return Try.of(() -> Path.of(path))
+        .map(Files::isRegularFile)
+        .recover(InvalidPathException.class, e -> false)
+        .get();
 ```
 
-`get` throws every other exception again, as `catch (IOException e)` would. Do not use `getOrElse` or `toJavaOptional`,
-which hide all of them. `Try.withResources` closes what it opens. The compiler does not check the exceptions inside a
-`Try`, so use `try`/`catch` for several types, for several steps, and if the caller has to handle an error.
+If the result may be missing, turn it into an `Optional` inside the chain and continue with its methods:
+
+```java
+return Try.of(() -> KeyCombination.valueOf(name))
+        .map(Optional::of)
+        .recover(IllegalArgumentException.class, e -> Optional.empty())
+        .get();
+```
+
+`recover` names the expected exception, and `get` throws every other one again, as `catch (IOException e)` would. Do not
+use `getOrElse`, `getOrNull`, `toJavaOptional`, or `toJavaStream`, which hide all of them. Only `BackupSchedule` does,
+because the application must start even if these settings are damaged. `Try.withResources` closes what it opens. The
+compiler does not check the exceptions inside a `Try`, so use `try`/`catch` for several types of exceptions, and if the
+caller has to handle an error.
 
 **Exceptions to this style.** Saving, copying, deleting, backing up, and restoring files must stop at the first error or
 undo their work, so this code has plain loops and `try`/`catch`. The same applies to classes that several threads use,

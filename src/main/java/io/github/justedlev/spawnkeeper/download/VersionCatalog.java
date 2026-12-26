@@ -30,7 +30,8 @@ public final class VersionCatalog implements ServerSource {
     public List<Version> versions() throws IOException, InterruptedException, UserException {
         return downloader.json(manifest).path("versions").valueStream()
                 .map(node -> new Version(node.path("id").asText(), node.path("type").asText().equals("release"),
-                        URI.create(node.path("url").asText()))).toList();
+                        URI.create(node.path("url").asText())))
+                .toList();
     }
 
     @Override

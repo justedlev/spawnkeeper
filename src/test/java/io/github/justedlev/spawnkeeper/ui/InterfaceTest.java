@@ -333,11 +333,13 @@ class InterfaceTest {
 
             window.fireMenuItem("about");
             TestWindow.awaitTrue("The dialog does not have the theme", () -> Window.getWindows().stream()
-                    .map(shown -> shown.getScene().getRoot()).filter(DialogPane.class::isInstance)
+                    .map(shown -> shown.getScene().getRoot())
+                    .filter(DialogPane.class::isInstance)
                     .anyMatch(dialog -> !isDark((Region) dialog)));
             TestWindow.onInterface(() -> {
                 List.copyOf(Window.getWindows()).stream()
-                        .filter(shown -> shown.getScene().getRoot() instanceof DialogPane).forEach(Window::hide);
+                        .filter(shown -> shown.getScene().getRoot() instanceof DialogPane)
+                        .forEach(Window::hide);
                 return null;
             });
         }
@@ -648,7 +650,8 @@ class InterfaceTest {
             assertEquals(Stream.of("action.start", "action.stop", "action.restart", "action.kill", "",
                     "backups.create", "mods.add", "settings.script", "action.folder", "",
                     "menu.open", "", "settings.remove", "delete.menu")
-                    .map(key -> key.isEmpty() ? "" : texts.get(key)).toList(), itemTexts(menu.getItems()));
+                    .map(key -> key.isEmpty() ? "" : texts.get(key))
+                    .toList(), itemTexts(menu.getItems()));
             Menu open = (Menu) menu.getItems().get(10);
             assertEquals(Stream.of("pane.dashboard", "tab.console", "tab.properties", "tab.settings", "tab.backups",
                     "tab.mods").map(texts::get).toList(), itemTexts(open.getItems()));
@@ -760,8 +763,10 @@ class InterfaceTest {
 
     private static void assertServerMenuDisabled(Set<String> expected) throws Exception {
         ContextMenu menu = TestWindow.serverMenu().orElseThrow();
-        assertEquals(expected, TestWindow.onInterface(() -> menu.getItems().stream().filter(MenuItem::isDisable)
-                .map(MenuItem::getId).collect(Collectors.toSet())));
+        assertEquals(expected, TestWindow.onInterface(() -> menu.getItems().stream()
+                .filter(MenuItem::isDisable)
+                .map(MenuItem::getId)
+                .collect(Collectors.toSet())));
     }
 
     /** After the user decides to keep editing, no action may reach the clicked server or the shown one. */
@@ -890,7 +895,9 @@ class InterfaceTest {
             assertTrue(window.isDisabled("clearButton"));
             assertEquals(texts.get("console.clear"), window.read("clearButton", Node.class, Node::getAccessibleText));
             MenuItem clear = window.read("lines", ListView.class, list -> list.getContextMenu().getItems().stream()
-                    .filter(item -> texts.get("console.clear").equals(item.getText())).findFirst().orElseThrow());
+                    .filter(item -> texts.get("console.clear").equals(item.getText()))
+                    .findFirst()
+                    .orElseThrow());
             assertTrue(TestWindow.onInterface(clear::isDisable));
 
             window.click("startButton");
@@ -1021,8 +1028,10 @@ class InterfaceTest {
     /** The parts of a line that is in view, without those that are empty. */
     private static List<Text> parts(TestWindow window, int index) throws Exception {
         return window.read("lines", ListView.class, list -> ((Parent) flow(list).getVisibleCell(index)
-                .lookup("ConsoleText")).getChildrenUnmodifiable().stream().map(Text.class::cast)
-                .filter(part -> !part.getText().isEmpty()).toList());
+                .lookup("ConsoleText")).getChildrenUnmodifiable().stream()
+                .map(Text.class::cast)
+                .filter(part -> !part.getText().isEmpty())
+                .toList());
     }
 
     /** The variables of the theme that the parts of a line use. */
@@ -1032,7 +1041,8 @@ class InterfaceTest {
                 .collect(Collectors.toMap(name -> ThemesTest.color(theme, name), name -> name));
         try {
             return parts(window, index).stream()
-                    .map(part -> names.getOrDefault(part.getFill().toString(), "unknown")).toList();
+                    .map(part -> names.getOrDefault(part.getFill().toString(), "unknown"))
+                    .toList();
         } catch (Exception e) {
             throw new AssertionError(e);
         }
@@ -1327,11 +1337,14 @@ class InterfaceTest {
         try (TestWindow window = open(language, "First")) {
             window.selectTab("consoleTab");
             Map<String, MenuItem> menu = window.read("lines", ListView.class, list -> ((ListView<?>) list).getContextMenu()
-                    .getItems().stream().filter(item -> item.getText() != null)
+                    .getItems().stream()
+                    .filter(item -> item.getText() != null)
                     .collect(Collectors.toMap(MenuItem::getText, item -> item)));
             assertEquals(Stream.of("copy", "copy-all", "find", "filter", "end", "save", "logs", "clear")
-                    .map(key -> texts.get("console." + key)).collect(Collectors.toSet()), menu.keySet());
-            assertEquals(Stream.of("find", "filter").map(key -> texts.get("console." + key))
+                    .map(key -> texts.get("console." + key))
+                    .collect(Collectors.toSet()), menu.keySet());
+            assertEquals(Stream.of("find", "filter")
+                    .map(key -> texts.get("console." + key))
                     .collect(Collectors.toSet()), enabled(menu));
 
             // Without the folder, there is nothing to open.
@@ -1344,7 +1357,8 @@ class InterfaceTest {
                 return null;
             });
             assertEquals(Stream.of("copy", "copy-all", "find", "filter", "save", "logs", "clear")
-                    .map(key -> texts.get("console." + key)).collect(Collectors.toSet()), enabled(menu));
+                    .map(key -> texts.get("console." + key))
+                    .collect(Collectors.toSet()), enabled(menu));
 
             TestWindow.onInterface(() -> {
                 // A click also changes the choice, unlike fire().
@@ -1401,8 +1415,10 @@ class InterfaceTest {
     }
 
     private static Set<String> enabled(Map<String, MenuItem> menu) throws Exception {
-        return TestWindow.onInterface(() -> menu.values().stream().filter(item -> !item.isDisable())
-                .map(MenuItem::getText).collect(Collectors.toSet()));
+        return TestWindow.onInterface(() -> menu.values().stream()
+                .filter(item -> !item.isDisable())
+                .map(MenuItem::getText)
+                .collect(Collectors.toSet()));
     }
 
     private static void assertSelected(TestWindow window, String line) throws Exception {
@@ -1415,7 +1431,9 @@ class InterfaceTest {
         return window.read("lines", ListView.class, list -> {
             list.layout();
             return flow(list).getVisibleCell(index).lookupAll(".console-match").stream()
-                    .flatMap(node -> ((javafx.scene.shape.Path) node).getElements().stream()).filter(MoveTo.class::isInstance).count();
+                    .flatMap(node -> ((javafx.scene.shape.Path) node).getElements().stream())
+                    .filter(MoveTo.class::isInstance)
+                    .count();
         });
     }
 
@@ -1553,7 +1571,8 @@ class InterfaceTest {
 
     private static void assertLinesFit(TestWindow window) throws Exception {
         boolean scrollsSideways = window.read("lines", ListView.class,
-                list -> ((ListView<?>) list).lookupAll(".scroll-bar").stream().map(ScrollBar.class::cast)
+                list -> ((ListView<?>) list).lookupAll(".scroll-bar").stream()
+                        .map(ScrollBar.class::cast)
                         .anyMatch(bar -> bar.getOrientation() == Orientation.HORIZONTAL && bar.isVisible()));
         assertFalse(scrollsSideways);
     }
@@ -1591,8 +1610,11 @@ class InterfaceTest {
             list.layout();
             VirtualFlow<?> flow = flow(list);
             return IntStream.rangeClosed(flow.getFirstVisibleCell().getIndex(), flow.getLastVisibleCell().getIndex())
-                    .mapToObj(flow::getVisibleCell).filter(cell -> line.equals(cell.getItem()))
-                    .mapToDouble(IndexedCell::getLayoutY).findFirst().orElse(Double.NaN);
+                    .mapToObj(flow::getVisibleCell)
+                    .filter(cell -> line.equals(cell.getItem()))
+                    .mapToDouble(IndexedCell::getLayoutY)
+                    .findFirst()
+                    .orElse(Double.NaN);
         });
     }
 
@@ -1855,11 +1877,13 @@ class InterfaceTest {
             window.selectTab("backupsTab");
             window.click("createButton");
             TestWindow.awaitTrue("The dialog does not explain the problem", () -> Window.getWindows().stream()
-                    .map(shown -> shown.getScene().getRoot()).filter(DialogPane.class::isInstance)
+                    .map(shown -> shown.getScene().getRoot())
+                    .filter(DialogPane.class::isInstance)
                     .anyMatch(dialog -> texts.get("error.backup.folia").equals(((DialogPane) dialog).getContentText())));
             TestWindow.onInterface(() -> {
                 List.copyOf(Window.getWindows()).stream()
-                        .filter(shown -> shown.getScene().getRoot() instanceof DialogPane).forEach(Window::hide);
+                        .filter(shown -> shown.getScene().getRoot() instanceof DialogPane)
+                        .forEach(Window::hide);
                 return null;
             });
             window.awaitText("problem", texts.get("backups.auto.folia"));
@@ -1958,8 +1982,12 @@ class InterfaceTest {
 
     /** Returns the open dialog, or null if there is none. */
     private static DialogPane dialog() {
-        return Window.getWindows().stream().map(shown -> shown.getScene().getRoot())
-                .filter(DialogPane.class::isInstance).map(DialogPane.class::cast).findFirst().orElse(null);
+        return Window.getWindows().stream()
+                .map(shown -> shown.getScene().getRoot())
+                .filter(DialogPane.class::isInstance)
+                .map(DialogPane.class::cast)
+                .findFirst()
+                .orElse(null);
     }
 
     @SuppressWarnings("unchecked")

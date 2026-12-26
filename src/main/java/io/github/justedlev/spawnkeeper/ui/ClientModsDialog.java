@@ -230,8 +230,10 @@ final class ClientModsDialog extends Dialog<Void> {
             parts.add(texts.get("mods.note.duplicate"));
         }
         if (!scan.fitsServer(mod)) {
-            parts.add(texts.get("mods.note.loader", mod.loaders().stream().sorted()
-                    .map(loader -> loader.title()).collect(Collectors.joining(", "))));
+            parts.add(texts.get("mods.note.loader", mod.loaders().stream()
+                    .sorted()
+                    .map(loader -> loader.title())
+                    .collect(Collectors.joining(", "))));
         }
         return String.join("  \u2022  ", parts);
     }
@@ -248,7 +250,9 @@ final class ClientModsDialog extends Dialog<Void> {
 
     private void updatePlan() {
         List<ModFile> selected = items.entrySet().stream()
-                .filter(item -> item.getKey().isSelected()).map(Map.Entry::getValue).toList();
+                .filter(item -> item.getKey().isSelected())
+                .map(Map.Entry::getValue)
+                .toList();
         plan = CopyPlan.of(scan, selected);
         List<String> lines = new ArrayList<>();
         if (items.isEmpty()) {
@@ -261,7 +265,8 @@ final class ClientModsDialog extends Dialog<Void> {
         }
         if (!plan.missing().isEmpty()) {
             lines.add(texts.get("mods.missing", names(plan.missing().entrySet().stream()
-                    .map(entry -> entry.getKey() + " (" + names(List.copyOf(entry.getValue())) + ")").toList())));
+                    .map(entry -> entry.getKey() + " (" + names(List.copyOf(entry.getValue())) + ")")
+                    .toList())));
         }
         if (!plan.conflicts().isEmpty()) {
             lines.add(texts.get("mods.conflicts", names(List.copyOf(plan.conflicts()))));

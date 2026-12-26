@@ -22,8 +22,15 @@ import java.util.stream.Stream;
  *
  * @param bundled paths of the libraries that Fabric or Quilt loads from inside the mod
  */
-record ModMetadata(Loader loader, String name, String version, Side side, Set<String> ids, Set<String> dependencies,
-                   Set<String> bundled) {
+record ModMetadata(
+        Loader loader,
+        String name,
+        String version,
+        Side side,
+        Set<String> ids,
+        Set<String> dependencies,
+        Set<String> bundled
+) {
 
     static final String FABRIC_FILE = "fabric.mod.json";
     static final String QUILT_FILE = "quilt.mod.json";
@@ -46,10 +53,15 @@ record ModMetadata(Loader loader, String name, String version, Side side, Set<St
     static ModMetadata fabric(byte[] content) throws IOException {
         JsonNode mod = JSON.readTree(content);
         Set<String> ids = Stream.concat(Stream.of(mod.path("id")), mod.path("provides").valueStream())
-                .map(JsonNode::asText).filter(ModMetadata::isId).collect(Collectors.toCollection(LinkedHashSet::new));
-        Set<String> dependencies = mod.path("depends").propertyStream().map(Map.Entry::getKey)
-                .filter(id -> isId(id) && !BUILT_IN.contains(id)).collect(Collectors.toCollection(LinkedHashSet::new));
-        Set<String> bundled = mod.path("jars").valueStream().map(jar -> jar.path("file").asText())
+                .map(JsonNode::asText)
+                .filter(ModMetadata::isId)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Set<String> dependencies = mod.path("depends").propertyStream()
+                .map(Map.Entry::getKey)
+                .filter(id -> isId(id) && !BUILT_IN.contains(id))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Set<String> bundled = mod.path("jars").valueStream()
+                .map(jar -> jar.path("file").asText())
                 .collect(Collectors.toSet());
         return new ModMetadata(Loader.FABRIC, clean(mod.path("name").asText()), clean(mod.path("version").asText()),
                 environment(mod.path("environment")), ids, dependencies, bundled);
@@ -59,12 +71,14 @@ record ModMetadata(Loader loader, String name, String version, Side side, Set<St
         JsonNode mod = JSON.readTree(content);
         JsonNode loader = mod.path("quilt_loader");
         Set<String> ids = Stream.concat(Stream.of(loader.path("id")), loader.path("provides").valueStream())
-                .map(ModMetadata::quiltId).filter(ModMetadata::isId)
+                .map(ModMetadata::quiltId)
+                .filter(ModMetadata::isId)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         // A nested list means that any one of several mods is enough, so none of them is certainly needed.
         Set<String> dependencies = loader.path("depends").valueStream()
                 .filter(dependency -> !dependency.isArray() && !dependency.path("optional").asBoolean())
-                .map(ModMetadata::quiltId).filter(id -> isId(id) && !BUILT_IN.contains(id))
+                .map(ModMetadata::quiltId)
+                .filter(id -> isId(id) && !BUILT_IN.contains(id))
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         Set<String> bundled = loader.path("jars").valueStream().map(JsonNode::asText).collect(Collectors.toSet());
         Side side = switch (mod.path("minecraft").path("environment").asText()) {
@@ -161,7 +175,8 @@ record ModMetadata(Loader loader, String name, String version, Side side, Set<St
         }
         Set<String> platform = dependencies.valueStream()
                 .filter(dependency -> PLATFORM.contains(dependency.path("modId").asText()))
-                .map(ModMetadata::side).collect(Collectors.toSet());
+                .map(ModMetadata::side)
+                .collect(Collectors.toSet());
         if (platform.equals(Set.of("CLIENT"))) {
             hints.add(Side.CLIENT);
         } else if (platform.equals(Set.of("SERVER"))) {

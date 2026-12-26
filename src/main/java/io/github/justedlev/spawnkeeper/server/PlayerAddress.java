@@ -41,7 +41,8 @@ public record PlayerAddress(Kind kind, String host, int port, String adapter) {
         // With 0.0.0.0, the server does not accept players over IPv6.
         boolean onlyVersion4 = ip.filter(Inet4Address.class::isInstance).isPresent();
         return Stream.concat(
-                network.stream().filter(address -> !onlyVersion4 || address.ip() instanceof Inet4Address)
+                network.stream()
+                        .filter(address -> !onlyVersion4 || address.ip() instanceof Inet4Address)
                         .map(address -> new PlayerAddress(Kind.NETWORK, host(address.ip()), port, address.adapter())),
                 Stream.of(new PlayerAddress(Kind.COMPUTER, "localhost", port, ""))).toList();
     }

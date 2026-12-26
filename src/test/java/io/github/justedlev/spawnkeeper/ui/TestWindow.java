@@ -165,7 +165,9 @@ final class TestWindow implements AutoCloseable {
     void selectTab(String id) throws Exception {
         read("tabs", TabPane.class, tabs -> {
             tabs.getSelectionModel().select(tabs.getTabs().stream()
-                    .filter(tab -> id.equals(tab.getId())).findFirst().orElseThrow());
+                    .filter(tab -> id.equals(tab.getId()))
+                    .findFirst()
+                    .orElseThrow());
             return null;
         });
     }
@@ -241,7 +243,9 @@ final class TestWindow implements AutoCloseable {
     void rightClickEmptyPart() throws Exception {
         read("serverList", ListView.class, list -> {
             rightClick((Node) list.lookupAll(".list-cell").stream()
-                    .filter(node -> node instanceof ServerCell cell && cell.isEmpty()).findFirst().orElse(list));
+                    .filter(node -> node instanceof ServerCell cell && cell.isEmpty())
+                    .findFirst()
+                    .orElse(list));
             rightClick(list);
             return null;
         });
@@ -267,15 +271,18 @@ final class TestWindow implements AutoCloseable {
     /** The open menu of a server in the list. */
     static Optional<ContextMenu> serverMenu() throws Exception {
         return onInterface(() -> List.copyOf(Window.getWindows()).stream()
-                .filter(ContextMenu.class::isInstance).map(ContextMenu.class::cast)
+                .filter(ContextMenu.class::isInstance)
+                .map(ContextMenu.class::cast)
                 .filter(menu -> menu.getItems().stream().anyMatch(item -> "deleteServer".equals(item.getId())))
                 .findFirst());
     }
 
     static MenuItem serverMenuItem(String id) throws Exception {
         ContextMenu menu = serverMenu().orElseThrow(() -> new AssertionError("The menu of the server is not open"));
-        return onInterface(() -> flatten(menu.getItems()).filter(item -> id.equals(item.getId()))
-                .findFirst().orElseThrow());
+        return onInterface(() -> flatten(menu.getItems())
+                .filter(item -> id.equals(item.getId()))
+                .findFirst()
+                .orElseThrow());
     }
 
     static boolean isServerMenuItemDisabled(String id) throws Exception {
@@ -294,13 +301,15 @@ final class TestWindow implements AutoCloseable {
     List<String> markedServers() throws Exception {
         return onInterface(() -> shown("serverList", ListView.class)
                 .flatMap(list -> ((ListView<?>) list).lookupAll(".list-cell:menu-open").stream())
-                .map(node -> ((ServerCell) node).getItem().profile().name()).toList());
+                .map(node -> ((ServerCell) node).getItem().profile().name())
+                .toList());
     }
 
     private Stream<ServerCell> cell(String name) {
         return shown("serverList", ListView.class)
                 .flatMap(list -> ((ListView<?>) list).lookupAll(".list-cell").stream())
-                .filter(ServerCell.class::isInstance).map(ServerCell.class::cast)
+                .filter(ServerCell.class::isInstance)
+                .map(ServerCell.class::cast)
                 .filter(cell -> !cell.isEmpty() && cell.getItem().profile().name().equals(name));
     }
 
@@ -334,9 +343,11 @@ final class TestWindow implements AutoCloseable {
         return List.copyOf(Window.getWindows()).stream()
                 .filter(window -> window instanceof Stage dialog && title.equals(dialog.getTitle()))
                 .map(window -> window.getScene().getRoot())
-                .filter(DialogPane.class::isInstance).map(DialogPane.class::cast)
+                .filter(DialogPane.class::isInstance)
+                .map(DialogPane.class::cast)
                 .flatMap(pane -> pane.getButtonTypes().stream().map(pane::lookupButton))
-                .filter(Button.class::isInstance).map(Button.class::cast)
+                .filter(Button.class::isInstance)
+                .map(Button.class::cast)
                 .filter(button -> text.equals(button.getText()));
     }
 
@@ -346,15 +357,19 @@ final class TestWindow implements AutoCloseable {
     }
 
     private Stream<TextInputControl> property(String key) {
-        return shown("rows", Node.class).flatMap(rows -> rows.lookupAll("*").stream())
+        return shown("rows", Node.class)
+                .flatMap(rows -> rows.lookupAll("*").stream())
                 .filter(node -> key.equals(node.getAccessibleText()))
-                .filter(TextInputControl.class::isInstance).map(TextInputControl.class::cast);
+                .filter(TextInputControl.class::isInstance)
+                .map(TextInputControl.class::cast);
     }
 
     /** Several tabs use the same names, but only one tab is shown at a time. */
     private <T extends Node> Stream<T> shown(String id, Class<T> type) {
         return stage.getScene().getRoot().lookupAll("#" + id).stream()
-                .filter(type::isInstance).map(type::cast).filter(TestWindow::isTreeVisible);
+                .filter(type::isInstance)
+                .map(type::cast)
+                .filter(TestWindow::isTreeVisible);
     }
 
     private static boolean isTreeVisible(Node node) {
@@ -404,7 +419,8 @@ final class TestWindow implements AutoCloseable {
         Platform.runLater(() -> texts.complete(Window.getWindows().stream()
                 .map(window -> window.getScene() == null ? null : window.getScene().getRoot())
                 .filter(DialogPane.class::isInstance)
-                .map(root -> Objects.toString(((DialogPane) root).getContentText(), "")).toList()));
+                .map(root -> Objects.toString(((DialogPane) root).getContentText(), ""))
+                .toList()));
         return ". Open dialogs: " + texts.completeOnTimeout(List.of("unknown"), 5, TimeUnit.SECONDS).join();
     }
 

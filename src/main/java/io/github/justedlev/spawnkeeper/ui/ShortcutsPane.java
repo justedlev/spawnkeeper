@@ -44,7 +44,8 @@ final class ShortcutsPane extends VBox {
                 Label title = new Label(submenu.getText());
                 title.getStyleClass().add("section");
                 rows.getChildren().add(title);
-                submenu.getItems().stream().filter(entry -> entry.getId() != null)
+                submenu.getItems().stream()
+                        .filter(entry -> entry.getId() != null)
                         .forEach(entry -> rows.getChildren().add(row(entry)));
             }
         }

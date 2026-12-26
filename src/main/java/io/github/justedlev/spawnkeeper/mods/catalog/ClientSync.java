@@ -55,8 +55,16 @@ public final class ClientSync {
      * @param replaced the files of the client that this one would replace
      * @param requires the keys of the mods that this one needs
      */
-    public record Item(String key, String title, ModFolder.Entry source, ModVersion version, ClientNeed need,
-                       State state, List<InstalledMod> replaced, Set<String> requires) {
+    public record Item(
+            String key,
+            String title,
+            ModFolder.Entry source,
+            ModVersion version,
+            ClientNeed need,
+            State state,
+            List<InstalledMod> replaced,
+            Set<String> requires
+    ) {
 
         public String fileName() {
             return source != null ? source.fileName() : version.file().name();
@@ -70,8 +78,13 @@ public final class ClientSync {
      * @param folder     the {@code mods} folder of the client
      * @param serverOnly the names of the mods that are left out because players do not need them
      */
-    public record Plan(Path folder, ModTarget target, List<Item> items, List<String> serverOnly,
-                       List<Notice> notices) {
+    public record Plan(
+            Path folder,
+            ModTarget target,
+            List<Item> items,
+            List<String> serverOnly,
+            List<Notice> notices
+    ) {
     }
 
     /** The parts of an item that are still changing while dependencies are followed. */
@@ -113,7 +126,8 @@ public final class ClientSync {
                 drafts.put(key, new Draft(mod.title(), mod.entry(), mod.version(), need));
             }
         }
-        clientMods.stream().filter(mod -> mod.isKnown() && mod.version().fits(target))
+        clientMods.stream()
+                .filter(mod -> mod.isKnown() && mod.version().fits(target))
                 .forEach(mod -> settled.add(mod.version().projectId()));
         addDependencies(drafts, settled, target, lookup);
         requireDependencies(drafts);
@@ -166,7 +180,8 @@ public final class ClientSync {
                             .anyMatch(key -> QuiltLibraries.exclude(target, key, project));
                     Optional<ModVersion> added = excluded ? Optional.empty()
                             : lookup.candidates(project, dependency).stream()
-                            .filter(version -> version.side().clientNeed() != ClientNeed.NONE).findFirst();
+                            .filter(version -> version.side().clientNeed() != ClientNeed.NONE)
+                            .findFirst();
                     if (added.isEmpty()) {
                         lookup.notice("catalog.sync.dependency", draft.title, lookup.title(project));
                     } else {
@@ -183,7 +198,8 @@ public final class ClientSync {
     /** What a needed mod requires is needed too, even if it is optional by itself. */
     private static void requireDependencies(Map<String, Draft> drafts) {
         Deque<Draft> open = new ArrayDeque<>(drafts.values().stream()
-                .filter(draft -> draft.need == ClientNeed.REQUIRED).toList());
+                .filter(draft -> draft.need == ClientNeed.REQUIRED)
+                .toList());
         while (!open.isEmpty()) {
             for (String key : open.remove().requires) {
                 Draft needed = drafts.get(key);
@@ -202,7 +218,8 @@ public final class ClientSync {
         List<InstalledMod> replaced = present ? List.of() : clientMods.stream()
                 .filter(mod -> draft.version != null && mod.isKnown() && (mod.isProject(draft.version.projectId())
                         || QuiltLibraries.exclude(target, mod.version().projectId(), draft.version.projectId()))
-                        || mod.entry().fileName().equalsIgnoreCase(name)).toList();
+                        || mod.entry().fileName().equalsIgnoreCase(name))
+                .toList();
         State state = present ? State.PRESENT : replaced.isEmpty() ? State.NEW : State.CONFLICT;
         return new Item(key, draft.title, draft.source, draft.version, draft.need, state, replaced,
                 Set.copyOf(draft.requires));
@@ -210,12 +227,17 @@ public final class ClientSync {
 
     private static void addWarnings(List<Item> items, List<InstalledMod> clientMods, ModTarget target,
                                     ModLookup lookup) {
-        Set<InstalledMod> replaced = items.stream().flatMap(item -> item.replaced().stream())
+        Set<InstalledMod> replaced = items.stream()
+                .flatMap(item -> item.replaced().stream())
                 .collect(Collectors.toSet());
         List<InstalledMod> kept = clientMods.stream()
-                .filter(mod -> mod.isKnown() && !replaced.contains(mod)).toList();
-        String others = kept.stream().filter(mod -> !mod.version().fits(target)).map(InstalledMod::title)
-                .distinct().collect(Collectors.joining(", "));
+                .filter(mod -> mod.isKnown() && !replaced.contains(mod))
+                .toList();
+        String others = kept.stream()
+                .filter(mod -> !mod.version().fits(target))
+                .map(InstalledMod::title)
+                .distinct()
+                .collect(Collectors.joining(", "));
         if (!others.isEmpty()) {
             lookup.notice("catalog.sync.other-version", target.loader().title(), target.gameVersion(), others);
         }

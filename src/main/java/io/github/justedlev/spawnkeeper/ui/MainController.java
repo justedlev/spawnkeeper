@@ -237,7 +237,8 @@ public class MainController {
         if (unsavedChanges.canLeave()) {
             context.changeLanguage().accept(code);
         } else {
-            group.getToggles().stream().filter(item -> texts.language().equals(item.getUserData()))
+            group.getToggles().stream()
+                    .filter(item -> texts.language().equals(item.getUserData()))
                     .forEach(group::selectToggle);
         }
     }
@@ -696,7 +697,8 @@ public class MainController {
             serverList.refresh();
         }
         List<Boolean> backupProblems = serverList.getItems().stream()
-                .map(item -> item.automaticBackups().hasProblem()).toList();
+                .map(item -> item.automaticBackups().hasProblem())
+                .toList();
         if (!backupProblems.equals(shownBackupProblems)) {
             shownBackupProblems = backupProblems;
             serverList.refresh();

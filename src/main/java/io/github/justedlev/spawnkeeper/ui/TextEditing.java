@@ -48,7 +48,8 @@ final class TextEditing {
     }
 
     boolean hasSelection() {
-        return field().filter(field -> field.isFocused() ? field.getSelection().getLength() > 0 : anchor != caret)
+        return field()
+                .filter(field -> field.isFocused() ? field.getSelection().getLength() > 0 : anchor != caret)
                 .isPresent();
     }
 

@@ -52,7 +52,8 @@ public final class Dialogs {
         ButtonType discard = new ButtonType(texts.get("unsaved.discard"), ButtonBar.ButtonData.NO);
         ButtonType stay = new ButtonType(texts.get("unsaved.stay"), ButtonBar.ButtonData.CANCEL_CLOSE);
         ButtonType answer = alert(Alert.AlertType.CONFIRMATION, "Spawnkeeper", message, save, discard, stay)
-                .showAndWait().orElse(stay);
+                .showAndWait()
+                .orElse(stay);
         if (answer == save) {
             return UnsavedChanges.Choice.SAVE;
         }
@@ -80,7 +81,9 @@ public final class Dialogs {
         ButtonType accept = new ButtonType(action, ButtonBar.ButtonData.OK_DONE);
         ButtonType reject = new ButtonType(cancel, ButtonBar.ButtonData.CANCEL_CLOSE);
         return alert(Alert.AlertType.CONFIRMATION, "Spawnkeeper", message, accept, reject)
-                .showAndWait().filter(accept::equals).isPresent();
+                .showAndWait()
+                .filter(accept::equals)
+                .isPresent();
     }
 
     /** Asks before an action that cannot be undone. Pressing Enter cancels it. */

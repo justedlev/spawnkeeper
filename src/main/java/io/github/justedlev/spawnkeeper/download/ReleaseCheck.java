@@ -46,9 +46,12 @@ public final class ReleaseCheck {
         if (!isRelease(current)) {
             return Optional.empty();
         }
-        return MAPPER.readTree(get()).valueStream().filter(release -> !release.path("draft").asBoolean())
+        return MAPPER.readTree(get()).valueStream()
+                .filter(release -> !release.path("draft").asBoolean())
                 .map(release -> release.path("tag_name").asText())
-                .filter(tag -> tag.startsWith("v")).map(tag -> tag.substring(1)).filter(ReleaseCheck::isRelease)
+                .filter(tag -> tag.startsWith("v"))
+                .map(tag -> tag.substring(1))
+                .filter(ReleaseCheck::isRelease)
                 .filter(version -> isNewer(version, current))
                 .reduce((newest, version) -> isNewer(version, newest) ? version : newest);
     }

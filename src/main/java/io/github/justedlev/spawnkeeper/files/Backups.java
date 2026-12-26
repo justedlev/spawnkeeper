@@ -181,7 +181,8 @@ public final class Backups {
         return automatic(serverDirectory).stream()
                 .map(backup -> backup.time().atZone(clock.getZone()).toInstant())
                 .filter(time -> !time.isAfter(now))
-                .max(Comparator.naturalOrder()).orElse(null);
+                .max(Comparator.naturalOrder())
+                .orElse(null);
     }
 
     /**
@@ -196,7 +197,8 @@ public final class Backups {
                 .filter(backup -> !backup.file().equals(created))
                 .sorted(Comparator.comparing(AutomaticBackup::time).thenComparing(AutomaticBackup::number).reversed())
                 .skip(Math.max(0, keep - 1))
-                .map(AutomaticBackup::file).toList();
+                .map(AutomaticBackup::file)
+                .toList();
         UserException problem = null;
         for (Path file : old) {
             try {
@@ -218,7 +220,9 @@ public final class Backups {
         }
         return FileTree.children(directory).stream()
                 .filter(file -> Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
-                .map(Backups::parseAutomatic).filter(Objects::nonNull).toList();
+                .map(Backups::parseAutomatic)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     /** Returns null if the name is not exactly one that the schedule gives. */

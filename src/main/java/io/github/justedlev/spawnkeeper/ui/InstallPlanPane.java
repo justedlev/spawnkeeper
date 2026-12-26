@@ -14,7 +14,8 @@ final class InstallPlanPane extends VBox {
         super(12);
         VBox rows = new VBox(10);
         for (InstallPlan.Change change : plan.changes()) {
-            String replaced = change.replaced().stream().map(mod -> mod.entry().fileName())
+            String replaced = change.replaced().stream()
+                    .map(mod -> mod.entry().fileName())
                     .collect(Collectors.joining(", "));
             Label title = new Label(change.title() + "  " + change.version().number());
             title.getStyleClass().add("section");

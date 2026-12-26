@@ -47,10 +47,11 @@ public final class ServerSetup {
 
     /** After an update, only the run script tells which of the versions in the libraries is installed. */
     private static GameSetup fromRunScript(ServerProfile profile) {
-        Optional<String> installed = Try.of(
-                        () -> ForgeFiles.installedVersion(profile.directoryPath(), profile.jarName()))
-                .recover(IOException.class, e -> Optional.empty()).get();
-        return installed.map(ServerSetup::fromInstalledVersion).orElse(GameSetup.UNKNOWN);
+        return Try.of(() -> ForgeFiles.installedVersion(profile.directoryPath(), profile.jarName()))
+                .recover(IOException.class, e -> Optional.empty())
+                .get()
+                .map(ServerSetup::fromInstalledVersion)
+                .orElse(GameSetup.UNKNOWN);
     }
 
     private static GameSetup fromInstalledVersion(String installed) {
@@ -140,7 +141,9 @@ public final class ServerSetup {
             return forge(forge.isEmpty() ? earlyNeoForge.get(0) : forge.get(0));
         }
         List<String> versions = children(libraries.resolve("minecraft/server")).stream()
-                .map(name -> FORGE_DATE.matcher(name).replaceFirst("")).distinct().toList();
+                .map(name -> FORGE_DATE.matcher(name).replaceFirst(""))
+                .distinct()
+                .toList();
         return new GameSetup(Loader.NEOFORGE, versions.size() == 1 ? versions.get(0) : "");
     }
 
@@ -150,7 +153,8 @@ public final class ServerSetup {
         }
         return Try.withResources(() -> Files.list(directory))
                 .of(files -> files.filter(Files::isDirectory).map(file -> file.getFileName().toString()).toList())
-                .recover(IOException.class, e -> List.of()).get();
+                .recover(IOException.class, e -> List.of())
+                .get();
     }
 
 }

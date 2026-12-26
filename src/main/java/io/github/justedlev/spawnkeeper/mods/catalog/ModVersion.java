@@ -10,9 +10,18 @@ import java.util.Set;
  *
  * @param file the file to install, or null if the version has none that can be verified
  */
-public record ModVersion(String id, String projectId, String number, Set<String> gameVersions, Set<String> loaders,
-                         ModSide side, boolean release, Instant published, List<Dependency> dependencies,
-                         File file) {
+public record ModVersion(
+        String id,
+        String projectId,
+        String number,
+        Set<String> gameVersions,
+        Set<String> loaders,
+        ModSide side,
+        boolean release,
+        Instant published,
+        List<Dependency> dependencies,
+        File file
+) {
 
     /** The name comes from the internet, so it is only used through {@link ModFolder}. */
     public record File(String name, URI uri, String sha512, long size) {

@@ -81,7 +81,9 @@ final class ServerContextMenu {
         Menu open = new Menu(openText);
         open.getItems().setAll(panes.stream().map(this::copy).toList());
         int lastGroup = IntStream.range(0, items.size())
-                .filter(index -> items.get(index) instanceof SeparatorMenuItem).max().orElseThrow();
+                .filter(index -> items.get(index) instanceof SeparatorMenuItem)
+                .max()
+                .orElseThrow();
         items.addAll(lastGroup, List.of(new SeparatorMenuItem(), open));
         menu.getItems().setAll(items);
     }
@@ -179,8 +181,11 @@ final class ServerContextMenu {
     /** The server at the target of a click, unless it is in the empty part of the list. */
     private static Optional<Server> clicked(EventTarget target) {
         return Stream.iterate(target instanceof Node node ? node : null, node -> node != null, Node::getParent)
-                .filter(ServerCell.class::isInstance).map(ServerCell.class::cast)
-                .filter(cell -> !cell.isEmpty()).map(ServerCell::getItem).findFirst();
+                .filter(ServerCell.class::isInstance)
+                .map(ServerCell.class::cast)
+                .filter(cell -> !cell.isEmpty())
+                .map(ServerCell::getItem)
+                .findFirst();
     }
 
 }

@@ -43,13 +43,16 @@ class PlayerAddressTest {
 
     private static List<String> sorted(String defaultAddress, Adapter... adapters) {
         return LocalNetwork.sort(List.of(adapters), defaultAddress == null ? null : ip(defaultAddress)).stream()
-                .map(address -> address.ip().getHostAddress()).toList();
+                .map(address -> address.ip().getHostAddress())
+                .toList();
     }
 
     private static List<String> texts(String serverIp, int port, String... network) {
         return PlayerAddress.of(new ServerAddress(serverIp, port),
                         Stream.of(network).map(address -> new Address("LAN", ip(address))).toList())
-                .stream().map(PlayerAddress::text).toList();
+                .stream()
+                .map(PlayerAddress::text)
+                .toList();
     }
 
     @Test
@@ -189,7 +192,8 @@ class PlayerAddressTest {
             Files.writeString(file, "server-port=25580\n");
             assertEquals(List.of("127.0.0.1:25570"),
                     PlayerAddress.of(process.address().orElseThrow(), List.of()).stream()
-                            .map(PlayerAddress::text).toList());
+                            .map(PlayerAddress::text)
+                            .toList());
         } finally {
             process.kill();
             while (process.state().isActive()) {
@@ -197,7 +201,8 @@ class PlayerAddressTest {
             }
         }
         assertEquals(List.of("localhost:25580"), PlayerAddress.of(ServerAddress.of(directory), List.of()).stream()
-                .map(PlayerAddress::text).toList());
+                .map(PlayerAddress::text)
+                .toList());
     }
 
 }

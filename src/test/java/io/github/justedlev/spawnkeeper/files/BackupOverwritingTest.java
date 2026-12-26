@@ -208,7 +208,9 @@ class BackupOverwritingTest {
             assertFalse(Files.exists(server.resolve("world/locked")));
 
             Backup replaced = Backups.list(server).stream()
-                    .filter(found -> found.kind() == Kind.REPLACED_WORLD).findFirst().orElseThrow();
+                    .filter(found -> found.kind() == Kind.REPLACED_WORLD)
+                    .findFirst()
+                    .orElseThrow();
             assertTrue(left.get(0).startsWith(replaced.file()));
             assertFalse(Files.exists(replaced.file().resolve("world/level.dat")));
 

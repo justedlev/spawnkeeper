@@ -63,7 +63,10 @@ public final class LaunchCommand {
     public static String defaultJava() {
         return Stream.of("java", "java.exe")
                 .map(executable -> Path.of(System.getProperty("java.home"), "bin", executable))
-                .filter(Files::isRegularFile).findFirst().map(Path::toString).orElse("java");
+                .filter(Files::isRegularFile)
+                .findFirst()
+                .map(Path::toString)
+                .orElse("java");
     }
 
 }

@@ -33,11 +33,30 @@ import java.util.logging.Level;
  * @param logFileSize  in bytes
  * @param logLevel     the lowest level that is written to the log file
  */
-public record Configuration(URI mojang, URI paper, URI purpur, URI fabric, URI quilt, URI forge,
-                            URI forgePromotions, URI neoForge, URI modrinth, URI releases, Duration stallTimeout,
-                            Duration releaseCheckTimeout, Duration saveTimeout, Duration backupRetryDelay,
-                            int automaticRestarts, Duration stableUptime, int consoleLines, Duration usageInterval,
-                            Duration folderTimeout, int logFileSize, int logFiles, LogLevel logLevel) {
+public record Configuration(
+        URI mojang,
+        URI paper,
+        URI purpur,
+        URI fabric,
+        URI quilt,
+        URI forge,
+        URI forgePromotions,
+        URI neoForge,
+        URI modrinth,
+        URI releases,
+        Duration stallTimeout,
+        Duration releaseCheckTimeout,
+        Duration saveTimeout,
+        Duration backupRetryDelay,
+        int automaticRestarts,
+        Duration stableUptime,
+        int consoleLines,
+        Duration usageInterval,
+        Duration folderTimeout,
+        int logFileSize,
+        int logFiles,
+        LogLevel logLevel
+) {
 
     public static final String FILE = "spawnkeeper.properties";
 
@@ -108,7 +127,8 @@ public record Configuration(URI mojang, URI paper, URI purpur, URI fabric, URI q
         }
 
         private Configuration configuration() {
-            new TreeSet<>(custom.stringPropertyNames()).stream().filter(key -> !DEFAULTS.containsKey(key))
+            new TreeSet<>(custom.stringPropertyNames()).stream()
+                    .filter(key -> !DEFAULTS.containsKey(key))
                     .forEach(key -> problems.add(FILE + ": unknown setting " + key));
             return new Configuration(
                     address("service.mojang.url"),

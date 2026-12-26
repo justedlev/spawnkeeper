@@ -45,7 +45,8 @@ public record ModFolder(Path directory) {
         List<Path> files;
         try (Stream<Path> all = Files.list(directory)) {
             files = all.filter(file -> isMod(file.getFileName().toString()) && Files.isRegularFile(file))
-                    .sorted().toList();
+                    .sorted()
+                    .toList();
         }
         List<Entry> entries = new ArrayList<>();
         for (Path file : files) {

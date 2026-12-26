@@ -80,7 +80,9 @@ class ShortcutsTest {
             layout = new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
         List<String> ids = Pattern.compile("<MenuItem [^>]*?\\bid=\"(\\w+)\" text|<Tab fx:id=\"(\\w+)\"").matcher(layout)
-                .results().map(match -> match.group(1) == null ? match.group(2) : match.group(1)).toList();
+                .results()
+                .map(match -> match.group(1) == null ? match.group(2) : match.group(1))
+                .toList();
         assertEquals(Pattern.compile("<(MenuItem|Tab) ").matcher(layout).results().count(), ids.size());
         var texts = new Texts("en").bundle();
         ids.forEach(id -> assertTrue(texts.containsKey("shortcut." + id), id));

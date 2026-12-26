@@ -159,12 +159,12 @@ public class PropertiesController {
 
     @FXML
     void save() {
-        Optional<Map<String, String>> checked = check();
-        if (checked.isEmpty()) {
-            return;
-        }
+        check().ifPresent(this::write);
+    }
+
+    private void write(Map<String, String> checked) {
         try {
-            PropertiesFile.update(file(), checked.get());
+            PropertiesFile.update(file(), checked);
             boolean active = server.process().state().isActive();
             reload();
             status.setText(texts.get(active ? "properties.saved.restart" : "properties.saved"));

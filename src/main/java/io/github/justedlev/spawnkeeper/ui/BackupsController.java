@@ -54,7 +54,8 @@ public class BackupsController {
     private static final int DEFAULT_INTERVAL = 24;
     /** Every half hour of a day. */
     private static final List<LocalTime> TIMES = IntStream.range(0, 48)
-            .mapToObj(half -> LocalTime.MIDNIGHT.plusMinutes(half * 30L)).toList();
+            .mapToObj(half -> LocalTime.MIDNIGHT.plusMinutes(half * 30L))
+            .toList();
     private static final List<Integer> KEEP = List.of(3, 5, 10, 20, 50, 100);
 
     private final UiContext context;
@@ -231,7 +232,9 @@ public class BackupsController {
         backups.getItems().setAll(found);
         backups.getSelectionModel().clearSelection();
         if (selected != null) {
-            found.stream().filter(backup -> backup.file().equals(selected.file())).findFirst()
+            found.stream()
+                    .filter(backup -> backup.file().equals(selected.file()))
+                    .findFirst()
                     .ifPresent(backups.getSelectionModel()::select);
         }
         total.setText(found.isEmpty() ? "" : texts.get("backups.total",

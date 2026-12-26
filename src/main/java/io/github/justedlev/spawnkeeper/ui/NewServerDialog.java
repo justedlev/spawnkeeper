@@ -167,7 +167,8 @@ final class NewServerDialog extends Dialog<ServerProfile> {
 
     private void showVersions() {
         version.getItems().setAll(versions.stream()
-                .filter(item -> snapshots.isSelected() || item.stable()).toList());
+                .filter(item -> snapshots.isSelected() || item.stable())
+                .toList());
         version.getSelectionModel().selectFirst();
     }
 

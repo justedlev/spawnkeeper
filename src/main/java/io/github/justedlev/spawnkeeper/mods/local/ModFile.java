@@ -14,8 +14,16 @@ import java.util.Set;
  * @param provided     everything this file makes available, including libraries packed inside it
  * @param dependencies the mods that this file needs on a server
  */
-public record ModFile(Path file, String name, String version, Set<Loader> loaders, Side side,
-                      Set<String> ids, Set<String> provided, Set<String> dependencies) {
+public record ModFile(
+        Path file,
+        String name,
+        String version,
+        Set<Loader> loaders,
+        Side side,
+        Set<String> ids,
+        Set<String> provided,
+        Set<String> dependencies
+) {
 
     public String fileName() {
         return file.getFileName().toString();

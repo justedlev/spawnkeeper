@@ -47,7 +47,9 @@ public final class QuiltCatalog implements ServerSource {
     @Override
     public Download download(Version version, Path directory, Progress progress)
             throws IOException, InterruptedException, UserException {
-        Version game = minecraft.versions().stream().filter(item -> item.id().equals(version.id())).findFirst()
+        Version game = minecraft.versions().stream()
+                .filter(item -> item.id().equals(version.id()))
+                .findFirst()
                 .orElseThrow(() -> new UserException("error.download.no-server", version.id()));
         JsonNode installer = newest(downloader.json(version.details()));
         return Installation.create(directory, installation -> {
@@ -67,7 +69,9 @@ public final class QuiltCatalog implements ServerSource {
 
     /** The service lists the newest version first. */
     private static JsonNode newest(JsonNode installers) throws IOException {
-        return installers.valueStream().filter(node -> !node.path("version").asText().contains("-")).findFirst()
+        return installers.valueStream()
+                .filter(node -> !node.path("version").asText().contains("-"))
+                .findFirst()
                 .orElseThrow(() -> new IOException("Quilt: no stable installer"));
     }
 

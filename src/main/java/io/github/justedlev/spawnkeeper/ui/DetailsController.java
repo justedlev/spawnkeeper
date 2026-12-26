@@ -67,7 +67,9 @@ public class DetailsController {
         return new Facts(ServerSoftware.detect(server.profile()), JavaVersion.of(server.profile()).orElse(""),
                 // The tab with the backups shows the error.
                 Try.of(() -> Backups.last(server.profile().directoryPath()))
-                        .recover(IOException.class, e -> Optional.empty()).get().orElse(null),
+                        .recover(IOException.class, e -> Optional.empty())
+                        .get()
+                        .orElse(null),
                 server.allowsBackupWhileRunning());
     }
 

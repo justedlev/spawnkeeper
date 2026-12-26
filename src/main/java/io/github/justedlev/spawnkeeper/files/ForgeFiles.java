@@ -149,9 +149,12 @@ public final class ForgeFiles {
     }
 
     private static Optional<String> findVersion(Path runScript) throws IOException {
-        return lines(runScript).stream().filter(line -> !COMMENT.matcher(line).matches())
-                .map(ARGUMENT_FILE::matcher).filter(Matcher::find)
-                .map(matcher -> matcher.group(1).replace('\\', '/')).findFirst();
+        return lines(runScript).stream()
+                .filter(line -> !COMMENT.matcher(line).matches())
+                .map(ARGUMENT_FILE::matcher)
+                .filter(Matcher::find)
+                .map(matcher -> matcher.group(1).replace('\\', '/'))
+                .findFirst();
     }
 
     private static List<String> lines(Path file) throws IOException {

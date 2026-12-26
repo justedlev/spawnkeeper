@@ -100,8 +100,10 @@ public final class Texts {
         try {
             if (english.openConnection() instanceof JarURLConnection connection) {
                 // The class loader shares this jar file, so it must stay open.
-                return connection.getJarFile().stream().map(entry -> entry.getName())
-                        .filter(name -> name.startsWith("i18n/")).toList();
+                return connection.getJarFile().stream()
+                        .map(entry -> entry.getName())
+                        .filter(name -> name.startsWith("i18n/"))
+                        .toList();
             }
             try (Stream<Path> files = Files.list(Path.of(URI.create(english.toString())).getParent())) {
                 return files.map(file -> file.getFileName().toString()).toList();

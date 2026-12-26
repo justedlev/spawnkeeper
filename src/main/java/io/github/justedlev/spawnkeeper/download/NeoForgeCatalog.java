@@ -46,7 +46,8 @@ public final class NeoForgeCatalog implements ServerSource {
                 .collect(Collectors.groupingBy(build -> NeoForgeVersion.minecraft(build).orElseThrow(),
                         () -> new TreeMap<>(MavenInstallers.BY_NUMBER), Collectors.toList()));
         return builds.descendingMap().entrySet().stream()
-                .map(entry -> version(entry.getKey(), entry.getValue())).toList();
+                .map(entry -> version(entry.getKey(), entry.getValue()))
+                .toList();
     }
 
     private Version version(String id, List<String> builds) {

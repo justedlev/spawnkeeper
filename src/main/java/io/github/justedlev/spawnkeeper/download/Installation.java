@@ -132,8 +132,10 @@ final class Installation {
                 .filter(line -> !line.isBlank())
                 // Stack traces would hide the messages.
                 .filter(line -> !line.matches("\\s+at .*|\\s*\\.\\.\\. \\d+ more"))
-                .map(line -> line.length() > SHOWN_LENGTH ? line.substring(0, SHOWN_LENGTH) + "..." : line).toList();
-        return lines.isEmpty() ? "-" : lines.stream().skip(Math.max(0, lines.size() - SHOWN_LINES))
+                .map(line -> line.length() > SHOWN_LENGTH ? line.substring(0, SHOWN_LENGTH) + "..." : line)
+                .toList();
+        return lines.isEmpty() ? "-" : lines.stream()
+                .skip(Math.max(0, lines.size() - SHOWN_LINES))
                 .collect(Collectors.joining("\n"));
     }
 

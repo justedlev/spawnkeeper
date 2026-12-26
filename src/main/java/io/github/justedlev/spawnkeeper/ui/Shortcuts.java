@@ -50,7 +50,8 @@ final class Shortcuts {
     Optional<MenuItem> assign(String id, KeyCombination combination) {
         if (combination != null) {
             Optional<MenuItem> user = items.values().stream()
-                    .filter(item -> !item.getId().equals(id) && combination.equals(item.getAccelerator())).findFirst();
+                    .filter(item -> !item.getId().equals(id) && combination.equals(item.getAccelerator()))
+                    .findFirst();
             if (user.isPresent()) {
                 return user;
             }
@@ -116,8 +117,10 @@ final class Shortcuts {
 
     /** The saved file can be edited by hand, so a combination may be wrong. */
     private static Optional<KeyCombination> parse(String name) {
-        return Try.of(() -> Optional.of(KeyCombination.valueOf(name)))
-                .recover(IllegalArgumentException.class, e -> Optional.empty()).get();
+        return Try.of(() -> KeyCombination.valueOf(name))
+                .map(Optional::of)
+                .recover(IllegalArgumentException.class, e -> Optional.empty())
+                .get();
     }
 
 }

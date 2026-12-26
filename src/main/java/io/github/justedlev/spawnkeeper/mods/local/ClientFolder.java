@@ -49,15 +49,20 @@ public final class ClientFolder {
         List<Path> data = Stream.of(folder(environment.get("APPDATA")), folder(environment.get("XDG_DATA_HOME")),
                 Optional.of(home.resolve(".local/share")),
                 Optional.of(home.resolve(".var/app/org.prismlauncher.PrismLauncher/data")))
-                .flatMap(Optional::stream).toList();
+                .flatMap(Optional::stream)
+                .toList();
         return Stream.of(
                 data.stream().map(folder -> folder.resolve(".minecraft")),
                 Stream.of(".minecraft", ".var/app/com.mojang.Minecraft/.minecraft").map(home::resolve),
-                data.stream().flatMap(folder -> INSTANCES.stream().map(folder::resolve))
+                data.stream()
+                        .flatMap(folder -> INSTANCES.stream().map(folder::resolve))
                         .flatMap(instances -> children(instances).stream()),
                 Stream.of("curseforge/minecraft/Instances", "Documents/curseforge/minecraft/Instances")
                         .flatMap(instances -> children(home.resolve(instances)).stream()))
-                .flatMap(Function.identity()).distinct().filter(folder -> findMods(folder).isPresent()).toList();
+                .flatMap(Function.identity())
+                .distinct()
+                .filter(folder -> findMods(folder).isPresent())
+                .toList();
     }
 
     private static Optional<Path> folder(String path) {
@@ -89,8 +94,12 @@ public final class ClientFolder {
 
     /** Like {@link #modsDirectory}, but if there is no mods folder yet, returns where it belongs. */
     public static Path expectedMods(Path chosen) {
-        return findMods(chosen).orElseGet(() -> GAME.stream().map(chosen::resolve)
-                .filter(Files::isDirectory).findFirst().orElse(chosen).resolve(MODS));
+        return findMods(chosen).orElseGet(() -> GAME.stream()
+                .map(chosen::resolve)
+                .filter(Files::isDirectory)
+                .findFirst()
+                .orElse(chosen)
+                .resolve(MODS));
     }
 
     private static Optional<Path> findMods(Path chosen) {
@@ -98,8 +107,10 @@ public final class ClientFolder {
         if (name != null && name.toString().equalsIgnoreCase(MODS) && Files.isDirectory(chosen)) {
             return Optional.of(chosen);
         }
-        return Stream.concat(Stream.of(chosen), GAME.stream().map(chosen::resolve)).map(game -> game.resolve(MODS))
-                .filter(Files::isDirectory).findFirst();
+        return Stream.concat(Stream.of(chosen), GAME.stream().map(chosen::resolve))
+                .map(game -> game.resolve(MODS))
+                .filter(Files::isDirectory)
+                .findFirst();
     }
 
     /** Reads the game version from the launcher's own files, or else from the log of the last start. */
@@ -160,8 +171,10 @@ public final class ClientFolder {
     private static JsonNode readJson(Path file) {
         ObjectMapper mapper = new ObjectMapper();
         // Without this file, the version may still be in the log.
-        return Try.of(() -> mapper.readTree(read(file, MAX_INSTANCE_FILE_SIZE)))
-                .recover(IOException.class, e -> mapper.createObjectNode()).get();
+        return Try.of(() -> read(file, MAX_INSTANCE_FILE_SIZE))
+                .mapTry(mapper::readTree)
+                .recover(IOException.class, e -> mapper.createObjectNode())
+                .get();
     }
 
     /** Returns the start of the file, or nothing if it cannot be read. */
@@ -169,8 +182,10 @@ public final class ClientFolder {
         if (!Files.isRegularFile(file)) {
             return new byte[0];
         }
-        return Try.withResources(() -> Files.newInputStream(file)).of(input -> input.readNBytes(limit))
-                .recover(IOException.class, e -> new byte[0]).get();
+        return Try.withResources(() -> Files.newInputStream(file))
+                .of(input -> input.readNBytes(limit))
+                .recover(IOException.class, e -> new byte[0])
+                .get();
     }
 
 }

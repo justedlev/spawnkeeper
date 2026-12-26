@@ -46,8 +46,10 @@ final class ModSearchDialog extends Dialog<List<ModProject>> {
         this.context = context;
         this.texts = context.texts();
         this.overview = overview;
-        installed = overview.mods().stream().filter(mod -> mod.isKnown())
-                .map(mod -> mod.version().projectId()).collect(Collectors.toSet());
+        installed = overview.mods().stream()
+                .filter(mod -> mod.isKnown())
+                .map(mod -> mod.version().projectId())
+                .collect(Collectors.toSet());
         ButtonType install = new ButtonType(texts.get("catalog.search.choose"), ButtonBar.ButtonData.OK_DONE);
         setTitle(texts.get("catalog.add"));
         setHeaderText(null);
@@ -69,7 +71,8 @@ final class ModSearchDialog extends Dialog<List<ModProject>> {
 
     private List<ModProject> selected() {
         return results.getSelectionModel().getSelectedItems().stream()
-                .filter(project -> project != null && !installed.contains(project.id())).toList();
+                .filter(project -> project != null && !installed.contains(project.id()))
+                .toList();
     }
 
     private Node content() {

@@ -45,7 +45,8 @@ public final class PurpurCatalog implements ServerSource {
         return IntStream.range(0, ids.size())
                 .mapToObj(index -> new Version(ids.get(index), index <= current,
                         service.resolve("v2/purpur/" + Downloader.encode(ids.get(index)) + "/latest")))
-                .toList().reversed();
+                .toList()
+                .reversed();
     }
 
     @Override

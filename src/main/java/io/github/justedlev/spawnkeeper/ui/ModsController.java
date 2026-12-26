@@ -399,9 +399,10 @@ public class ModsController {
             boolean blocked = modList.getProperties().containsKey("blocked");
             title.setText(mod.title());
             details.setText(!mod.isKnown() ? texts.get("catalog.unknown", mod.entry().fileName())
-                    : newer.isPresent() ? texts.get("catalog.update.available", mod.version().number(),
-                    newer.get().number())
-                    : mod.version().number() + "  \u00b7  " + texts.get("catalog.client." + mod.version().side().clientNeed()));
+                    : newer.map(ModVersion::number)
+                            .map(number -> texts.get("catalog.update.available", mod.version().number(), number))
+                            .orElseGet(() -> mod.version().number() + "  \u00b7  "
+                                    + texts.get("catalog.client." + mod.version().side().clientNeed())));
             update.setVisible(newer.isPresent());
             update.setManaged(newer.isPresent());
             update.setDisable(blocked);

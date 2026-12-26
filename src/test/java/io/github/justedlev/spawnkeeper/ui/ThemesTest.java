@@ -112,8 +112,11 @@ class ThemesTest {
 
         Map<String, String> dark = variables("theme-dark.css");
         assertEquals(dark.keySet(), variables("theme-light.css").keySet());
-        List<String> unknown = Pattern.compile("-sk-[a-z-]+").matcher(style).results().map(MatchResult::group)
-                .distinct().filter(name -> !dark.containsKey(name)).toList();
+        List<String> unknown = Pattern.compile("-sk-[a-z-]+").matcher(style).results()
+                .map(MatchResult::group)
+                .distinct()
+                .filter(name -> !dark.containsKey(name))
+                .toList();
         assertEquals(List.of(), unknown);
     }
 
@@ -140,7 +143,8 @@ class ThemesTest {
     void baseOfButtonsIsVisible(String theme) throws Exception {
         Map<String, String> variables = variables(theme);
         assertEquals(List.of(), Stream.of("-fx-background", "-sk-sidebar", "-sk-surface", "-sk-console")
-                .flatMap(area -> check(variables, "-sk-button-base", area, 3)).toList());
+                .flatMap(area -> check(variables, "-sk-button-base", area, 3))
+                .toList());
     }
 
     private static Stream<String> check(Map<String, String> variables, String front, String back, double limit) {

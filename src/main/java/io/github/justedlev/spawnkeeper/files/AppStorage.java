@@ -50,9 +50,13 @@ public final class AppStorage {
      * @param wrapLines     whether long lines in the console continue on the next row
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Settings(String language, Map<String, String> shortcuts, Boolean checkReleases,
-                           @JsonFormat(with = JsonFormat.Feature.READ_UNKNOWN_ENUM_VALUES_AS_NULL) Theme theme,
-                           Boolean wrapLines) {
+    public record Settings(
+            String language,
+            Map<String, String> shortcuts,
+            Boolean checkReleases,
+            @JsonFormat(with = JsonFormat.Feature.READ_UNKNOWN_ENUM_VALUES_AS_NULL) Theme theme,
+            Boolean wrapLines
+    ) {
 
         public Settings {
             // Files from older versions do not contain all values.
@@ -176,12 +180,14 @@ public final class AppStorage {
         List<ServerProfile> servers = MAPPER.readValue(file.toFile(), new TypeReference<>() {
         });
         return portableRoot == null ? servers : servers.stream()
-                .map(server -> withPaths(server, this::fromPortable)).toList();
+                .map(server -> withPaths(server, this::fromPortable))
+                .toList();
     }
 
     public void saveServers(List<ServerProfile> servers) throws IOException {
         write(SERVERS, portableRoot == null ? servers : servers.stream()
-                .map(server -> withPaths(server, this::toPortable)).toList());
+                .map(server -> withPaths(server, this::toPortable))
+                .toList());
     }
 
     /** Returns the settings of the automatic backups by server ID. Servers without an entry have none. */

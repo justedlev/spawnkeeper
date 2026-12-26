@@ -164,8 +164,11 @@ final class FakeModrinth implements AutoCloseable {
         Map<String, String> query = query(exchange);
         if (path.equals("/v2/search")) {
             searches.add(query);
-            return Map.of("hits", versions.values().stream().map(version -> version.get("project_id")).distinct()
-                    .map(id -> Map.of("project_id", id, "title", "Mod\n" + id, "author", "A", "downloads", 5)).toList());
+            return Map.of("hits", versions.values().stream()
+                    .map(version -> version.get("project_id"))
+                    .distinct()
+                    .map(id -> Map.of("project_id", id, "title", "Mod\n" + id, "author", "A", "downloads", 5))
+                    .toList());
         } else if (path.equals("/v2/projects")) {
             return ids(query).stream().map(id -> Map.of("id", id, "title", "Mod " + id)).toList();
         } else if (path.equals("/v2/versions")) {
@@ -179,7 +182,9 @@ final class FakeModrinth implements AutoCloseable {
         boolean update = path.endsWith("/update");
         Map<String, Object> result = new HashMap<>();
         for (JsonNode hash : request.path("hashes")) {
-            versions.values().stream().filter(version -> hasFile(version, hash.asText())).findFirst()
+            versions.values().stream()
+                    .filter(version -> hasFile(version, hash.asText()))
+                    .findFirst()
                     .map(version -> update ? newest(version, request) : version)
                     .ifPresent(version -> result.put(hash.asText(), version));
         }
@@ -193,7 +198,8 @@ final class FakeModrinth implements AutoCloseable {
                 .filter(version -> ((List<?>) version.get("game_versions"))
                         .contains(request.path("game_versions").path(0).asText()))
                 .filter(version -> ((List<?>) version.get("loaders"))
-                        .contains(request.path("loaders").path(0).asText())).toList();
+                        .contains(request.path("loaders").path(0).asText()))
+                .toList();
         return all.isEmpty() ? null : all.get(all.size() - 1);
     }
 
@@ -208,7 +214,8 @@ final class FakeModrinth implements AutoCloseable {
 
     private static Map<String, String> query(HttpExchange exchange) {
         String query = exchange.getRequestURI().getRawQuery();
-        return query == null ? Map.of() : Arrays.stream(query.split("&")).map(part -> part.split("=", 2))
+        return query == null ? Map.of() : Arrays.stream(query.split("&"))
+                .map(part -> part.split("=", 2))
                 .collect(Collectors.toMap(part -> part[0], part -> URLDecoder.decode(part[1], StandardCharsets.UTF_8)));
     }
 

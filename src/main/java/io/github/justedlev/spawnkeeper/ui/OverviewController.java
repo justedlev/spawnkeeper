@@ -88,13 +88,11 @@ public class OverviewController {
         copyAddressButton.disableProperty().bind(address.valueProperty().isNull());
         address.disableProperty().bind(address.valueProperty().isNull());
         playersChart.configure(texts, OverviewController::whole, OverviewController::whole, ChartLines::roundUp, 4,
-                new UsageChart.Series("", point -> point.players().isEmpty() ? OptionalDouble.empty()
-                        : OptionalDouble.of(point.players().getAsInt())));
+                new UsageChart.Series("", point -> point.players().stream().asDoubleStream().findFirst()));
         cpuChart.configure(texts, share -> usageTexts.cpu(OptionalDouble.of(share)), share -> whole(share * 100) + "%",
                 ChartLines::roundUp, 0.1, new UsageChart.Series("", point -> point.usage().cpu()));
         memoryChart.configure(texts, this::megabytes, this::megabytes, ChartLines::roundUpBytes, 64 * MB,
-                new UsageChart.Series("", point -> point.usage().memory().isEmpty() ? OptionalDouble.empty()
-                        : OptionalDouble.of(point.usage().memory().getAsLong())));
+                new UsageChart.Series("", point -> point.usage().memory().stream().asDoubleStream().findFirst()));
         networkChart.configure(texts, this::speed, this::speed, ChartLines::roundUpBytes, 16 * 1024,
                 new UsageChart.Series("\u2193 ", point -> point.usage().computerDownload()),
                 new UsageChart.Series("\u2191 ", point -> point.usage().computerUpload()));
@@ -164,7 +162,10 @@ public class OverviewController {
         findingAddresses = true;
         context.background().run(() -> new Addresses(server, ServerAddress.of(server.profile().directoryPath()),
                 // Without a list of adapters, players on this computer can still join.
-                Try.of(LocalNetwork::find).recover(SocketException.class, e -> List.of()).get(), System.nanoTime()),
+                Try.of(LocalNetwork::find)
+                        .recover(SocketException.class, e -> List.of())
+                        .get(),
+                System.nanoTime()),
                 found -> {
                     findingAddresses = false;
                     addresses = found;
@@ -198,7 +199,9 @@ public class OverviewController {
         address.getItems().setAll(found);
         address.setValue(found.stream()
                 .filter(item -> previous != null && item.host().equals(previous.host()))
-                .findFirst().orElse(found.isEmpty() ? null : found.getFirst()));
+                .findFirst()
+                .or(() -> found.stream().findFirst())
+                .orElse(null));
     }
 
     private void showAddressNote() {

@@ -78,13 +78,17 @@ public record BackupSchedule(int intervalHours, LocalTime time, Set<DayOfWeek> d
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     static BackupSchedule fromJson(JsonNode json) {
         LocalTime time = json.hasNonNull("time")
-                ? Try.of(() -> LocalTime.parse(json.get("time").asText())).getOrElse(DEFAULT_TIME) : null;
+                ? Try.of(() -> LocalTime.parse(json.get("time").asText()))
+                        .getOrElse(DEFAULT_TIME)
+                : null;
         Set<DayOfWeek> days = json.hasNonNull("days")
                 ? StreamSupport.stream(json.get("days").spliterator(), false)
-                .flatMap(day -> Try.of(() -> DayOfWeek.valueOf(day.asText())).toJavaStream())
-                .collect(Collectors.toSet()) : null;
+                        .flatMap(day -> Try.of(() -> DayOfWeek.valueOf(day.asText())).toJavaStream())
+                        .collect(Collectors.toSet())
+                : null;
         Instant since = Try.of(() -> Instant.parse(json.path("since").asText()))
-                .filter(instant -> instant.isAfter(Instant.EPOCH)).getOrNull();
+                .filter(instant -> instant.isAfter(Instant.EPOCH))
+                .getOrNull();
         return new BackupSchedule(number(json.path("intervalHours")), time, days, number(json.path("keep")), since);
     }
 
@@ -140,11 +144,13 @@ public record BackupSchedule(int intervalHours, LocalTime time, Set<DayOfWeek> d
         // The day before, because a skipped time can move past midnight.
         LocalDate start = previous.atZone(zone).toLocalDate().minusDays(1);
         // One day more than a week, for a time that has just passed on the only chosen day.
-        return IntStream.rangeClosed(0, 9).mapToObj(start::plusDays)
+        return IntStream.rangeClosed(0, 9)
+                .mapToObj(start::plusDays)
                 .filter(date -> days == null || days.contains(date.getDayOfWeek()))
                 .map(date -> date.atTime(time).atZone(zone).toInstant())
                 .filter(planned -> planned.isAfter(previous))
-                .findFirst().orElseThrow();
+                .findFirst()
+                .orElseThrow();
     }
 
 }

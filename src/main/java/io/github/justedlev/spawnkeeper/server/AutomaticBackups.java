@@ -86,7 +86,8 @@ public final class AutomaticBackups {
         }
         if (last == null) {
             // An existing backup can only move the next one to a later time, never to an earlier one.
-            return Optional.ofNullable(since).map(start -> current.nextAfter(start, zone))
+            return Optional.ofNullable(since)
+                    .map(start -> current.nextAfter(start, zone))
                     .filter(next -> next.isAfter(now));
         }
         boolean changedLater = since != null && (last.time() == null || since.isAfter(last.time()));

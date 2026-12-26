@@ -49,7 +49,8 @@ final class ModReader {
                         .ifPresent(metadata -> descriptions.put(metadata.loader(), metadata));
             }
             Set<String> listedLibraries = descriptions.values().stream()
-                    .flatMap(metadata -> metadata.bundled().stream()).collect(Collectors.toSet());
+                    .flatMap(metadata -> metadata.bundled().stream())
+                    .collect(Collectors.toSet());
             Set<ModMetadata> bundled = readBundled(archive, listedLibraries);
             return describe(file, descriptions, bundled, loader);
         } catch (IllegalArgumentException e) {
@@ -60,7 +61,8 @@ final class ModReader {
 
     private static ModFile describe(Path file, Map<Loader, ModMetadata> descriptions, Set<ModMetadata> bundled,
                                     Loader loader) {
-        Set<String> provided = bundled.stream().flatMap(library -> library.ids().stream())
+        Set<String> provided = bundled.stream()
+                .flatMap(library -> library.ids().stream())
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         String fileName = file.getFileName().toString();
         if (descriptions.isEmpty()) {
@@ -99,7 +101,8 @@ final class ModReader {
         Set<ModMetadata> found = new LinkedHashSet<>();
         Budget budget = new Budget(MAX_UNPACKED);
         List<? extends ZipEntry> libraries = archive.stream()
-                .filter(entry -> isLibrary(entry.getName(), listedLibraries)).toList();
+                .filter(entry -> isLibrary(entry.getName(), listedLibraries))
+                .toList();
         for (ZipEntry library : libraries) {
             try (InputStream input = archive.getInputStream(library)) {
                 readLibrary(input, budget, 1, found);

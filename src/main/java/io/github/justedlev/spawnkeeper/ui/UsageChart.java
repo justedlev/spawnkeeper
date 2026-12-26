@@ -124,8 +124,10 @@ public class UsageChart extends Region {
 
     /** The number of separate lines, for tests. */
     int lineCount() {
-        return (int) paths.stream().flatMap(path -> path.getElements().stream())
-                .filter(MoveTo.class::isInstance).count();
+        return (int) paths.stream()
+                .flatMap(path -> path.getElements().stream())
+                .filter(MoveTo.class::isInstance)
+                .count();
     }
 
     @Override
@@ -138,7 +140,8 @@ public class UsageChart extends Region {
         long range = Duration.ofMinutes(minutes).toNanos();
         long step = Math.max(1, (long) (range / Math.max(1, getWidth()) * STEP));
         List<List<List<ChartLines.Position>>> lines = series.stream()
-                .map(one -> ChartLines.of(points, one.value(), now - range, step)).toList();
+                .map(one -> ChartLines.of(points, one.value(), now - range, step))
+                .toList();
         drawn = lines.stream().map(line -> line.stream().flatMap(List::stream).toList()).toList();
         boolean empty = drawn.stream().allMatch(List::isEmpty);
 
@@ -196,8 +199,10 @@ public class UsageChart extends Region {
 
     private void layoutCursor() {
         long range = Duration.ofMinutes(ChartLines.minutes(points, now)).toNanos();
-        ChartLines.Position nearest = Double.isNaN(mouse) ? null : drawn.stream().flatMap(List::stream)
-                .min((a, b) -> Double.compare(Math.abs(x(a, range) - mouse), Math.abs(x(b, range) - mouse))).orElse(null);
+        ChartLines.Position nearest = Double.isNaN(mouse) ? null : drawn.stream()
+                .flatMap(List::stream)
+                .min((a, b) -> Double.compare(Math.abs(x(a, range) - mouse), Math.abs(x(b, range) - mouse)))
+                .orElse(null);
         cursor.setVisible(nearest != null);
         tip.setVisible(nearest != null);
         if (nearest == null) {
@@ -208,8 +213,10 @@ public class UsageChart extends Region {
         long seconds = Math.max(0, (now - nearest.nanos()) / 1_000_000_000);
         String shown = IntStream.range(0, series.size())
                 .mapToObj(i -> series.get(i).prefix() + drawn.get(i).stream()
-                        .filter(position -> position.nanos() == nearest.nanos()).findFirst()
-                        .map(position -> format.apply(position.value())).orElse("\u2013"))
+                        .filter(position -> position.nanos() == nearest.nanos())
+                        .findFirst()
+                        .map(position -> format.apply(position.value()))
+                        .orElse("\u2013"))
                 .collect(Collectors.joining("   "));
         tip.setText(shown + "\n" + texts.get("chart.ago", String.format("%d:%02d", seconds / 60, seconds % 60)));
         tip.autosize();

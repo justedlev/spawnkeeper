@@ -6,7 +6,6 @@ import io.github.justedlev.spawnkeeper.model.ServerProfile;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
@@ -56,8 +55,9 @@ public record ServerSoftware(String type, String minecraftVersion) {
     }
 
     private static String text(ZipFile jar, String name) throws IOException {
-        Optional<byte[]> content = Archives.read(jar, name);
-        return new String(content.orElse(new byte[0]), StandardCharsets.ISO_8859_1);
+        return Archives.read(jar, name)
+                .map(content -> new String(content, StandardCharsets.ISO_8859_1))
+                .orElse("");
     }
 
 }

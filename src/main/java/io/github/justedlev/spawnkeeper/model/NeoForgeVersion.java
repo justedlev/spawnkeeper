@@ -24,7 +24,8 @@ public final class NeoForgeVersion {
 
     /** Returns nothing for a version that does not certainly belong to a release of Minecraft. */
     public static Optional<String> minecraft(String neoForge) {
-        return Optional.of(VERSION.matcher(neoForge)).filter(Matcher::matches)
+        return Optional.of(VERSION.matcher(neoForge))
+                .filter(Matcher::matches)
                 .map(version -> version.group("old") != null ? "1." + version.group("old") : version.group("full"))
                 // Minecraft leaves out a patch number of zero.
                 .map(version -> version.replaceFirst("^(\\d+\\.\\d+)\\.0$", "$1"));

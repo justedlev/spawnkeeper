@@ -79,7 +79,8 @@ public final class LocalNetwork {
         // Players cannot use link-local addresses: IPv6 ones need the name of an adapter on the player's own computer,
         // and IPv4 ones mean that the network did not assign an address.
         List<InetAddress> usable = adapter.addresses().stream()
-                .filter(ip -> !ip.isLoopbackAddress() && !ip.isLinkLocalAddress() && !ip.isAnyLocalAddress()).toList();
+                .filter(ip -> !ip.isLoopbackAddress() && !ip.isLinkLocalAddress() && !ip.isAnyLocalAddress())
+                .toList();
         List<InetAddress> version4 = usable.stream().filter(Inet4Address.class::isInstance).toList();
         return version4.isEmpty() ? usable.stream().limit(1) : version4.stream();
     }

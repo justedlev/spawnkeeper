@@ -116,7 +116,9 @@ class NewServerDialogTest {
         awaitReady();
         TestWindow.onInterface(() -> {
             ComboBox<?> types = comboBoxes().filter(box -> box.getItems().size() > 1).findFirst().orElseThrow();
-            types.getSelectionModel().select(types.getItems().stream().map(Object::toString).toList()
+            types.getSelectionModel().select(types.getItems().stream()
+                    .map(Object::toString)
+                    .toList()
                     .indexOf(type.toUpperCase(Locale.ROOT)));
             return null;
         });
@@ -136,7 +138,9 @@ class NewServerDialogTest {
     private Button createButton() {
         return dialog.getDialogPane().getButtonTypes().stream()
                 .filter(type -> type.getButtonData() == ButtonBar.ButtonData.OK_DONE)
-                .map(type -> (Button) dialog.getDialogPane().lookupButton(type)).findFirst().orElseThrow();
+                .map(type -> (Button) dialog.getDialogPane().lookupButton(type))
+                .findFirst()
+                .orElseThrow();
     }
 
     private Stream<ComboBox<?>> comboBoxes() {
@@ -145,7 +149,8 @@ class NewServerDialogTest {
 
     private boolean hasLabel(Predicate<String> text) throws Exception {
         return TestWindow.onInterface(() -> dialog.getDialogPane().lookupAll(".label").stream()
-                .filter(Node::isVisible).filter(Label.class::isInstance)
+                .filter(Node::isVisible)
+                .filter(Label.class::isInstance)
                 .anyMatch(label -> text.test(((Label) label).getText())));
     }
 

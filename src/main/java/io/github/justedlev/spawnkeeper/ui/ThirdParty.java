@@ -87,7 +87,9 @@ final class ThirdParty {
 
     static List<Component> parse(String list) {
         // As sets, because JavaFX has a second file for the operating system.
-        Map<String, Set<String>> groups = list.lines().map(LIBRARY::matcher).filter(Matcher::matches)
+        Map<String, Set<String>> groups = list.lines()
+                .map(LIBRARY::matcher)
+                .filter(Matcher::matches)
                 .collect(Collectors.groupingBy(line -> line.group(1), TreeMap::new, Collectors.mapping(
                         line -> line.group(2) + " " + line.group(3), Collectors.toCollection(LinkedHashSet::new))));
         return groups.entrySet().stream().map(group -> component(group.getKey(), group.getValue())).toList();
